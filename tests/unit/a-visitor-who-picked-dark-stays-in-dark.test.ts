@@ -17,7 +17,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { resolveMode } from "@/core/lib/theme-mode";
+import { offersModeToggle, resolveMode } from "@/core/lib/theme-mode";
 
 const ROOT = process.cwd();
 const TWO_MODES = { modes: { default: "light", available: { light: {}, dark: {} } } };
@@ -40,6 +40,21 @@ describe("the mode a page is drawn in", () => {
     it("gives a single-mode theme its one mode whatever anybody asked for", () => {
         const one = { modes: { default: "light", available: { light: {} } } };
         expect(resolveMode({ manifest: one, cookie: "dark", siteDefault: "dark" })).toBe("light");
+    });
+});
+
+describe("the light/dark button", () => {
+    it("is offered when the theme has both modes and the site does not hold one", () => {
+        expect(offersModeToggle(TWO_MODES, false)).toBe(true);
+    });
+
+    it("is not offered when the site holds its mode", () => {
+        expect(offersModeToggle(TWO_MODES, true)).toBe(false);
+    });
+
+    it("is not offered by a theme that lacks light or dark, where it would change nothing", () => {
+        expect(offersModeToggle({ modes: { default: "dark", available: { dark: {} } } }, false)).toBe(false);
+        expect(offersModeToggle({ modes: { default: "day", available: { day: {}, night: {} } } }, false)).toBe(false);
     });
 });
 

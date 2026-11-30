@@ -42,7 +42,7 @@ vi.mock("@/core/lib/i18n/navigation", () => ({
     usePathname: () => "/forum",
 }));
 vi.mock("@/core/providers/theme-provider", () => ({
-    useTheme: () => ({ activeTheme: { id: "kite" }, currentMode: state.mode, refreshMode: state.refreshMode, locked: state.locked }),
+    useTheme: () => ({ activeTheme: { id: "kite", modes: { default: "light", available: { light: {}, dark: {} } } }, currentMode: state.mode, refreshMode: state.refreshMode, locked: state.locked }),
 }));
 vi.mock("@/core/components/ui/site-name", () => ({ SiteMark: () => <span data-testid="mark" /> }));
 
