@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { scopeThemeStylesheet } from "../../scripts/lib/theme-stylesheet";
+import { scopeThemeStylesheet } from "@/core/lib/theme-stylesheet";
 import { buttonClassName } from "@/core/components/ui/button";
 import { badgeClassName } from "@/core/components/ui/badge";
 import { Card } from "@/core/components/ui/card";
@@ -11,11 +11,10 @@ import { Card } from "@/core/components/ui/card";
 /**
  * A theme's own stylesheet draws only while that theme is worn.
  *
- * Every installed theme's CSS is compiled into the one stylesheet the site
- * serves, so a rule a theme writes as `.card { ... }` would land on every
- * site that merely has the theme installed, whichever theme it is wearing.
- * The generator scopes each rule to `[data-theme="<id>"]`, which is the html
- * element, so the theme author writes plain selectors and cannot forget.
+ * A rule a theme writes as `.card { ... }` would otherwise stay on the page
+ * after the panel switches to another theme without a reload. Each rule is
+ * scoped to `[data-theme="<id>"]`, which is the html element, so the theme
+ * author writes plain selectors and cannot forget.
  */
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -79,11 +78,11 @@ describe("a primitive a theme dresses", () => {
 });
 
 describe("the site's stylesheet", () => {
-    it("takes in the scoped theme styles after the tokens", () => {
+    // A theme's look is served from its folder now (`a-theme-look-needs-no-build`),
+    // so the compiled stylesheet carries only the tokens.
+    it("takes in the theme tokens and no theme's own stylesheet", () => {
         const globals = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
-        const tokens = globals.indexOf('@import "../core/generated/theme-tokens.css"');
-        const styles = globals.indexOf('@import "../core/generated/theme-styles.css"');
-        expect(tokens).toBeGreaterThan(-1);
-        expect(styles).toBeGreaterThan(tokens);
+        expect(globals).toContain('@import "../core/generated/theme-tokens.css"');
+        expect(globals).not.toContain("theme-styles.css");
     });
 });

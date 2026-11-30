@@ -177,6 +177,14 @@ export function AppThemeProvider({
             activeTheme, currentThemeId: activeTheme.id, currentMode, setMode, refreshMode,
             surface, siteDefault: defaultMode, locked,
         }}>
+            {/* The theme's stylesheet is read from its folder when asked for, not
+                compiled in, so a change to the theme's look needs no build; see
+                `src/core/lib/theme-files.ts`. `precedence` lets React hoist it into
+                `<head>` on the server render and hold the first paint until it has
+                loaded, and swap it when the theme changes without a reload. */}
+            {activeTheme.stylesheet ? (
+                <link rel="stylesheet" href={`/api/v1/themes/${activeTheme.id}/files/${activeTheme.stylesheet}`} precedence="theme" />
+            ) : null}
             <ThemeConfigProvider value={effectiveConfig} placeholderFields={placeholderFields}>{children}</ThemeConfigProvider>
         </ThemeContext.Provider>
     );
