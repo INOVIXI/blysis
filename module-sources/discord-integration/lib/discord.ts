@@ -1,4 +1,5 @@
 import { log, prisma, recordWebhookDelivery } from "@/core/sdk/server";
+import { WEBHOOK_AVATAR_KEY, WEBHOOK_NAME_KEY, webhookIdentityFields, type WebhookIdentity } from "./webhook-identity";
 
 interface DiscordEmbed {
     title?: string;
@@ -15,6 +16,16 @@ interface WebhookPayload {
     embeds?: DiscordEmbed[];
     username?: string;
     avatar_url?: string;
+}
+
+async function webhookIdentity(): Promise<WebhookIdentity> {
+    const rows = await prisma.setting.findMany({
+        where: { key: { in: [WEBHOOK_NAME_KEY, WEBHOOK_AVATAR_KEY] } },
+        select: { key: true, value: true },
+    });
+    const values: Record<string, unknown> = {};
+    for (const row of rows) values[row.key] = row.value;
+    return webhookIdentityFields(values);
 }
 
 /**
@@ -102,7 +113,11 @@ export async function postToWebhook(
         const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...payload, username: payload.username || "Blysis" }),
+            // Caller fields win. What is left comes from the site's settings,
+            // and when neither names the sender, Discord uses the webhook's
+            // own name and avatar. A fixed fallback here used to override
+            // whatever the operator set in Discord.
+            body: JSON.stringify({ ...(await webhookIdentity()), ...payload }),
         });
         if (res.ok) {
             await recordWebhookDelivery({ event: "discord.message", url, status: res.status, ok: true, detail: null });

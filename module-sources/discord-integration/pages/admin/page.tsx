@@ -42,6 +42,8 @@ export default function DiscordSettingsPage() {
     const [error, setError] = useState<string | null>(null);
 
     const [webhooks, setWebhooks] = useState<Record<string, string>>({});
+    const [name, setName] = useState("");
+    const [avatar, setAvatar] = useState("");
 
     // Every webhook falls back to the empty string, so a failed read showed
     // a form of empty fields and saving it deleted every configured webhook.
@@ -51,6 +53,8 @@ export default function DiscordSettingsPage() {
             wh[event.key] = (s[event.key] as string) || "";
         }
         setWebhooks(wh);
+        setName(typeof s.discord_webhook_name === "string" ? s.discord_webhook_name : "");
+        setAvatar(typeof s.discord_webhook_avatar === "string" ? s.discord_webhook_avatar : "");
     });
 
     const handleSave = async (e: React.FormEvent) => {
@@ -63,7 +67,11 @@ export default function DiscordSettingsPage() {
             const res = await fetch("/api/v1/settings", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(webhooks),
+                body: JSON.stringify({
+                    ...webhooks,
+                    discord_webhook_name: name,
+                    discord_webhook_avatar: avatar,
+                }),
             });
 
             if (!res.ok) {
@@ -89,7 +97,8 @@ export default function DiscordSettingsPage() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    username: "Blysis",
+                    ...(name ? { username: name } : {}),
+                    ...(avatar ? { avatar_url: avatar } : {}),
                     embeds: [{
                         title: "Test Notification",
                         description: "This is a test webhook from Blysis. If you see this, your webhook is configured correctly!",
@@ -159,6 +168,35 @@ export default function DiscordSettingsPage() {
             )}
 
             <form id={FORM_ID} onSubmit={handleSave}>
+                <Card className="mb-4">
+                    <CardContent className="p-4">
+                        <Label className="font-medium">{t("adm_identityTitle")}</Label>
+                        <p className="text-xs text-muted-foreground mb-2">{t("adm_identitySubtitle")}</p>
+                        <div className="space-y-4">
+                            <div>
+                                <Label htmlFor="discord-webhook-name">{t("adm_identityName")}</Label>
+                                <p className="text-xs text-muted-foreground mb-2">{t("adm_identityNameDesc")}</p>
+                                <Input
+                                    id="discord-webhook-name"
+                                    value={name}
+                                    maxLength={32}
+                                    onChange={(event) => setName(event.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="discord-webhook-avatar">{t("adm_identityAvatar")}</Label>
+                                <p className="text-xs text-muted-foreground mb-2">{t("adm_identityAvatarDesc")}</p>
+                                <Input
+                                    id="discord-webhook-avatar"
+                                    type="url"
+                                    value={avatar}
+                                    onChange={(event) => setAvatar(event.target.value)}
+                                    placeholder="https://example.com/logo.png"
+                                />
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
                 <div className="space-y-4">
                     {webhookEvents.map((event) => (
                         <Card key={event.key}>

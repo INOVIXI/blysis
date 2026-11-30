@@ -2,7 +2,7 @@
   "id": "discord-integration",
   "name": "Discord Integration",
   "description": "Discord webhook notifications and settings",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "coreVersion": "^5.0.0",
   "category": "integration",
   "author": "Blysis",
@@ -164,7 +164,13 @@
         "testSuccess": "Test message sent successfully",
         "testWebhook": "Test Webhook",
         "title": "Discord Integration",
-        "webhookUrl": "Webhook URL"
+        "webhookUrl": "Webhook URL",
+        "adm_identityTitle": "Message identity",
+        "adm_identitySubtitle": "How messages from this site are named",
+        "adm_identityName": "Display name",
+        "adm_identityNameDesc": "Leave empty to keep the name set on the webhook in Discord.",
+        "adm_identityAvatar": "Avatar URL",
+        "adm_identityAvatarDesc": "Leave empty to keep the avatar set on the webhook in Discord."
       },
       "admin": {
         "menu_discord-integration": "Discord Integration",
@@ -258,7 +264,13 @@
         "testSuccess": "Test mesajı başarıyla gönderildi",
         "testWebhook": "Webhook'u Test Et",
         "title": "Discord Entegrasyonu",
-        "webhookUrl": "Webhook URL'si"
+        "webhookUrl": "Webhook URL'si",
+        "adm_identityTitle": "Mesaj kimliği",
+        "adm_identitySubtitle": "Bu siteden giden mesajların adı",
+        "adm_identityName": "Görünen ad",
+        "adm_identityNameDesc": "Discord'daki webhook'un adını korumak için boş bırakın.",
+        "adm_identityAvatar": "Avatar URL'si",
+        "adm_identityAvatarDesc": "Discord'daki webhook'un avatarını korumak için boş bırakın."
       },
       "admin": {
         "menu_discord-integration": "Discord Entegrasyonu",
@@ -352,7 +364,13 @@
         "testSuccess": "Sınaq mesajı uğurla göndərildi",
         "testWebhook": "Sınaq webhook-u",
         "title": "Discord inteqrasiyası",
-        "webhookUrl": "Webhook URL"
+        "webhookUrl": "Webhook URL",
+        "adm_identityTitle": "Mesaj kimliyi",
+        "adm_identitySubtitle": "Bu saytdan gedən mesajların adı",
+        "adm_identityName": "Görünən ad",
+        "adm_identityNameDesc": "Discord'dakı vebhukun adını saxlamaq üçün boş buraxın.",
+        "adm_identityAvatar": "Avatar URL-i",
+        "adm_identityAvatarDesc": "Discord'dakı vebhukun avatarını saxlamaq üçün boş buraxın."
       },
       "admin": {
         "menu_discord-integration": "Discord inteqrasiyası",
@@ -446,7 +464,13 @@
         "testSuccess": "Testnachricht erfolgreich gesendet",
         "testWebhook": "Webhook testen",
         "title": "Discord-Integration",
-        "webhookUrl": "Webhook-URL"
+        "webhookUrl": "Webhook-URL",
+        "adm_identityTitle": "Nachrichtenidentität",
+        "adm_identitySubtitle": "Wie Nachrichten dieser Website benannt werden",
+        "adm_identityName": "Anzeigename",
+        "adm_identityNameDesc": "Leer lassen, um den im Discord-Webhook gesetzten Namen zu behalten.",
+        "adm_identityAvatar": "Avatar-URL",
+        "adm_identityAvatarDesc": "Leer lassen, um das im Discord-Webhook gesetzte Avatar zu behalten."
       },
       "admin": {
         "menu_discord-integration": "Discord-Integration",
@@ -540,7 +564,13 @@
         "testSuccess": "Mensaje de prueba enviado correctamente",
         "testWebhook": "Probar webhook",
         "title": "Integración con Discord",
-        "webhookUrl": "URL del webhook"
+        "webhookUrl": "URL del webhook",
+        "adm_identityTitle": "Identidad del mensaje",
+        "adm_identitySubtitle": "Cómo se nombran los mensajes de este sitio",
+        "adm_identityName": "Nombre visible",
+        "adm_identityNameDesc": "Déjalo vacío para conservar el nombre del webhook en Discord.",
+        "adm_identityAvatar": "URL del avatar",
+        "adm_identityAvatarDesc": "Déjalo vacío para conservar el avatar del webhook en Discord."
       },
       "admin": {
         "menu_discord-integration": "Integración con Discord",
@@ -634,7 +664,13 @@
         "testSuccess": "Testsõnum saadeti",
         "testWebhook": "Testi webhooki",
         "title": "Discordi integratsioon",
-        "webhookUrl": "Webhooki URL"
+        "webhookUrl": "Webhooki URL",
+        "adm_identityTitle": "Sõnumi identiteet",
+        "adm_identitySubtitle": "Kuidas selle saidi sõnumeid nimetatakse",
+        "adm_identityName": "Kuvatav nimi",
+        "adm_identityNameDesc": "Discordi veebikonksus seatud nime säilitamiseks jäta tühjaks.",
+        "adm_identityAvatar": "Avatari URL",
+        "adm_identityAvatarDesc": "Discordi veebikonksus seatud avatari säilitamiseks jäta tühjaks."
       },
       "admin": {
         "menu_discord-integration": "Discordi integratsioon",
@@ -728,7 +764,13 @@
         "testSuccess": "Message de test envoyé",
         "testWebhook": "Tester le webhook",
         "title": "Intégration Discord",
-        "webhookUrl": "URL du webhook"
+        "webhookUrl": "URL du webhook",
+        "adm_identityTitle": "Identité du message",
+        "adm_identitySubtitle": "Comment les messages de ce site sont nommés",
+        "adm_identityName": "Nom affiché",
+        "adm_identityNameDesc": "Laissez vide pour conserver le nom défini sur le webhook Discord.",
+        "adm_identityAvatar": "URL de l'avatar",
+        "adm_identityAvatarDesc": "Laissez vide pour conserver l'avatar défini sur le webhook Discord."
       },
       "admin": {
         "menu_discord-integration": "Intégration Discord",
@@ -822,7 +864,13 @@
         "testSuccess": "Messaggio di prova inviato con successo",
         "testWebhook": "Prova webhook",
         "title": "Integrazione Discord",
-        "webhookUrl": "URL webhook"
+        "webhookUrl": "URL webhook",
+        "adm_identityTitle": "Identità del messaggio",
+        "adm_identitySubtitle": "Come vengono chiamati i messaggi di questo sito",
+        "adm_identityName": "Nome visualizzato",
+        "adm_identityNameDesc": "Lascia vuoto per mantenere il nome impostato sul webhook Discord.",
+        "adm_identityAvatar": "URL dell'avatar",
+        "adm_identityAvatarDesc": "Lascia vuoto per mantenere l'avatar impostato sul webhook Discord."
       },
       "admin": {
         "menu_discord-integration": "Integrazione Discord",
@@ -916,7 +964,13 @@
         "testSuccess": "Wiadomość testową wysłano pomyślnie",
         "testWebhook": "Przetestuj webhook",
         "title": "Integracja z Discordem",
-        "webhookUrl": "Adres webhooka"
+        "webhookUrl": "Adres webhooka",
+        "adm_identityTitle": "Tożsamość wiadomości",
+        "adm_identitySubtitle": "Jak nazywane są wiadomości z tej strony",
+        "adm_identityName": "Nazwa wyświetlana",
+        "adm_identityNameDesc": "Pozostaw puste, aby zachować nazwę ustawioną na webhooku Discord.",
+        "adm_identityAvatar": "URL awatara",
+        "adm_identityAvatarDesc": "Pozostaw puste, aby zachować awatar ustawiony na webhooku Discord."
       },
       "admin": {
         "menu_discord-integration": "Integracja z Discordem",
@@ -1010,7 +1064,13 @@
         "testSuccess": "Mensagem de teste enviada com sucesso",
         "testWebhook": "Testar webhook",
         "title": "Integração com o Discord",
-        "webhookUrl": "URL do webhook"
+        "webhookUrl": "URL do webhook",
+        "adm_identityTitle": "Identidade da mensagem",
+        "adm_identitySubtitle": "Como as mensagens deste site são nomeadas",
+        "adm_identityName": "Nome de exibição",
+        "adm_identityNameDesc": "Deixe vazio para manter o nome definido no webhook do Discord.",
+        "adm_identityAvatar": "URL do avatar",
+        "adm_identityAvatarDesc": "Deixe vazio para manter o avatar definido no webhook do Discord."
       },
       "admin": {
         "menu_discord-integration": "Integração com o Discord",
@@ -1104,7 +1164,13 @@
         "testSuccess": "Тестовое сообщение успешно отправлено",
         "testWebhook": "Проверить вебхук",
         "title": "Интеграция с Discord",
-        "webhookUrl": "URL вебхука"
+        "webhookUrl": "URL вебхука",
+        "adm_identityTitle": "Идентичность сообщения",
+        "adm_identitySubtitle": "Как называются сообщения этого сайта",
+        "adm_identityName": "Отображаемое имя",
+        "adm_identityNameDesc": "Оставьте пустым, чтобы сохранить имя, заданное в вебхуке Discord.",
+        "adm_identityAvatar": "URL аватара",
+        "adm_identityAvatarDesc": "Оставьте пустым, чтобы сохранить аватар, заданный в вебхуке Discord."
       },
       "admin": {
         "menu_discord-integration": "Интеграция с Discord",
@@ -1198,7 +1264,13 @@
         "testSuccess": "测试消息已成功发送",
         "testWebhook": "测试 Webhook",
         "title": "Discord 整合",
-        "webhookUrl": "Webhook URL"
+        "webhookUrl": "Webhook URL",
+        "adm_identityTitle": "消息身份",
+        "adm_identitySubtitle": "本站消息的显示名称",
+        "adm_identityName": "显示名称",
+        "adm_identityNameDesc": "留空以保留 Discord Webhook 上设置的名称。",
+        "adm_identityAvatar": "头像网址",
+        "adm_identityAvatarDesc": "留空以保留 Discord Webhook 上设置的头像。"
       },
       "admin": {
         "menu_discord-integration": "Discord 整合",
