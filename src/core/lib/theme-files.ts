@@ -64,26 +64,33 @@ export async function readThemeFile(themeId: string, relative: string): Promise<
     const contentType = isStylesheet ? "text/css; charset=utf-8" : ASSET_TYPES[path.extname(file).toLowerCase()];
     if (!contentType) return null;
 
-    let stamp: string;
+    // Stat and read through one open handle, so the stamp a body is cached
+    // under is the stamp of the file that was read, even when the theme is
+    // replaced between the two.
+    let handle: fs.FileHandle;
     try {
-        const stat = await fs.stat(file);
-        if (!stat.isFile()) return null;
-        stamp = `${stat.mtimeMs}:${stat.size}`;
+        handle = await fs.open(file, "r");
     } catch {
         return null;
     }
-
-    const hit = cache.get(file);
-    if (hit && hit.stamp === stamp) return hit;
-
+    let stamp: string;
     let body: Buffer;
     try {
-        const raw = await fs.readFile(file);
+        const stat = await handle.stat();
+        if (!stat.isFile()) return null;
+        stamp = `${stat.mtimeMs}:${stat.size}`;
+
+        const hit = cache.get(file);
+        if (hit && hit.stamp === stamp) return hit;
+
+        const raw = await handle.readFile();
         body = isStylesheet ? Buffer.from(scopeThemeStylesheet(themeId, raw.toString("utf8"))) : raw;
     } catch {
         // Unreadable, or a stylesheet that is not CSS: the page keeps the
         // look it has rather than taking half a rule.
         return null;
+    } finally {
+        await handle.close().catch(() => {});
     }
     const etag = `"${createHash("sha256").update(body).digest("base64url").slice(0, 27)}"`;
     const entry: Cached = { body, contentType, etag, stamp };
