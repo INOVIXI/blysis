@@ -1,0 +1,26 @@
+// Paywant Gateway Module - Database Models
+// These models are merged into prisma/schema.prisma by merge-schemas.ts
+
+// A payment Paywant has been asked to take.
+//
+// Paywant carries one integer back with its notification, `extraData`, and the
+// store's references are cuids. `number` is that integer, so the notification
+// finds the reference here. `transactionId` is Paywant's id for the money that
+// moved; it is unique, so a notification Paywant sends twice settles once.
+
+model PaywantPayment {
+  id            String   @id @default(cuid())
+  number        Int      @unique @default(autoincrement())
+  /// The store's reference: an order id, or a top-up id.
+  reference     String
+  kind          String   @default("order")
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("TRY")
+  /// PENDING, then SETTLED or VOIDED once Paywant reports.
+  status        String   @default("PENDING")
+  transactionId String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([reference])
+}

@@ -351,10 +351,14 @@ async function proxyImpl(request: NextRequest, correlationId: string): Promise<N
         const isAuthApi = pathname.startsWith('/api/auth');
         const isInternalApi = pathname === '/api/v1/modules/status';
         const isMaintenanceApi = pathname === '/api/v1/admin/maintenance';
+        // The theme's stylesheet and its pictures: the maintenance page and
+        // the sign-in page wear the theme too, and without these they would
+        // be drawn unstyled. See `src/core/lib/theme-files.ts`.
+        const isThemeFile = /^\/api\/v1\/themes\/[^/]+\/files\//.test(pathname);
 
         if (
             !isOnMaintenancePage && !isOnAuthPage && !isSetupPath &&
-            !isAuthApi && !isInternalApi && !isMaintenanceApi
+            !isAuthApi && !isInternalApi && !isMaintenanceApi && !isThemeFile
         ) {
             const config = await getMaintenanceConfig();
             if (config.enabled) {
@@ -497,8 +501,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
     matcher: [
         // Pages and everything else, minus Next internals and anything that
-        // looks like a file in /public.
-        '/((?!api|_next|_vercel|.*\\..*).*)',
+        // looks like a file in /public: a last segment with a dot after its
+        // first character. A dot that opens the segment is a name, not an
+        // extension (a username may start with one, so `/u/.Steve` is a
+        // page), and `isStaticAsset` draws the same line.
+        '/((?!api|_next|_vercel|\\.well-known|.*/[^/.][^/]*\\.[^/]*$|[^/.][^/]*\\.[^/]*$).*)',
         // API routes unconditionally. The pattern above drops any path
         // containing a dot, and an API id is allowed to contain one, so
         // `DELETE /api/v1/store/products/1.` used to reach the handler

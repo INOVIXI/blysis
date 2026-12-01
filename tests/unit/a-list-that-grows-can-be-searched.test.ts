@@ -80,6 +80,8 @@ const BOUNDED: Record<string, string> = {
         "One connection and what probing it reported.",
     "module-sources/minecraft-libertybans/pages/admin/page.tsx":
         "One connection and what probing it reported.",
+    "module-sources/site-import/pages/admin/page.tsx":
+        "A count per kind of outcome an importer reports, which is as long as the code. The names under each count are a handful of samples, not the rows themselves.",
     "src/app/[locale]/(admin)/admin/analytics/page.tsx":
         "Charts and counters. The repeated block is a row of a chart's legend, not a row somebody looks one thing up in.",
     "src/app/[locale]/(admin)/admin/page.tsx":

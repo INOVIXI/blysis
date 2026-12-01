@@ -179,7 +179,7 @@ describe("every gateway callback", () => {
         // punishments are read out of its database on the scheduler instead.
         // A door into the CSRF gate is worth closing the moment nothing needs
         // it.
-        expect(declared.length).toBe(39);
+        expect(declared.length).toBe(40);
         expect(declared).toContain("stripe-gateway");
         expect(declared).toContain("mollie-gateway");
         expect(declared.filter((name) => name === "birfatura-invoicing")).toHaveLength(4);

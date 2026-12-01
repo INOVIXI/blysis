@@ -1,0 +1,358 @@
+{
+    "id": "paywant-gateway",
+    "name": "Paywant Payment Gateway",
+    "description": "Take Turkish card, bank transfer and mobile payments through Paywant",
+    "version": "1.0.0",
+    "coreVersion": "^5.0.0",
+    "secretSettings": [
+        "paywant_api_key",
+        "paywant_api_secret"
+    ],
+    "category": "commerce",
+    "author": "MrMirhan",
+    "icon": "CreditCard",
+    "dependencies": [
+        "store@^2.0.0"
+    ],
+    "settingsCards": [
+        {
+            "title": "Paywant",
+            "description": "Paywant API credentials and payment options.",
+            "href": "/settings/paywant",
+            "icon": "CreditCard",
+            "color": "text-blue-500"
+        }
+    ],
+    "menu": [
+        {
+            "label": "Paywant Settings",
+            "path": "/settings/paywant",
+            "icon": "CreditCard",
+            "group": "commerce",
+            "section": "payments",
+            "permission": "paywant-gateway.manage"
+        }
+    ],
+    "adminRoutes": [
+        {
+            "path": "/settings/paywant",
+            "component": "pages/admin/page.tsx",
+            "permission": "paywant-gateway.manage"
+        }
+    ],
+    "api": [
+        {
+            "path": "/paywant/callback",
+            "providerCallback": true,
+            "handler": "api/callback/route.ts",
+            "method": "POST",
+            "description": "Paywant payment notification. Verifies the hash and reports the payment through the payment contract once."
+        }
+    ],
+    "hooksEmitted": [
+        {
+            "hook": "payment.settled",
+            "type": "filter"
+        },
+        {
+            "hook": "payment.voided",
+            "type": "filter"
+        }
+    ],
+    "hookListeners": [
+        {
+            "hook": "payment.providers",
+            "type": "filter",
+            "handler": "hooks/on-payment-providers.ts"
+        },
+        {
+            "hook": "payment.session",
+            "type": "filter",
+            "handler": "hooks/on-payment-session.ts"
+        }
+    ],
+    "translations": {
+        "en": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Gateway",
+                "menu_paywant-gateway_paywant_settings": "Paywant Settings",
+                "module_paywant-gateway_name": "Paywant Payment Gateway",
+                "module_paywant-gateway_description": "Take Turkish card, bank transfer and mobile payments through Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API credentials and payment options."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywant API credentials and payment options.",
+                "adm_apiKey": "API key",
+                "adm_apiKeyDesc": "From your Paywant merchant panel, under API settings.",
+                "adm_apiSecret": "API secret key",
+                "adm_apiSecretDesc": "From the same page. Kept encrypted.",
+                "adm_channels": "Payment channels",
+                "adm_channelsDesc": "0 offers every channel your store has. Or a list: 1 mobile, 2 card, 3 bank transfer, 5 Mikrocard, 10 global, such as 2,3.",
+                "adm_commission": "Who pays Paywant's commission",
+                "adm_commissionDesc": "1 the shop (pass a fee on under Store > Payment fees instead), 2 part of it the buyer, 3 all of it the buyer.",
+                "perm_manage": "Manage Paywant settings"
+            }
+        },
+        "tr": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Ödeme",
+                "menu_paywant-gateway_paywant_settings": "Paywant Ayarları",
+                "module_paywant-gateway_name": "Paywant Ödeme Altyapısı",
+                "module_paywant-gateway_description": "Paywant üzerinden kart, havale/EFT ve mobil ödeme alın",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API bilgileri ve ödeme seçenekleri."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywant API bilgileri ve ödeme seçenekleri.",
+                "adm_apiKey": "API anahtarı",
+                "adm_apiKeyDesc": "Paywant mağaza panelinde, API ayarları altında.",
+                "adm_apiSecret": "API gizli anahtarı",
+                "adm_apiSecretDesc": "Aynı sayfada. Şifreli saklanır.",
+                "adm_channels": "Ödeme kanalları",
+                "adm_channelsDesc": "0 mağazanızdaki tüm kanalları sunar. Ya da bir liste: 1 mobil, 2 kart, 3 havale/EFT, 5 Mikrocard, 10 yurt dışı; örneğin 2,3.",
+                "adm_commission": "Paywant komisyonunu kim öder",
+                "adm_commissionDesc": "1 mağaza (ücreti alıcıya Mağaza > Ödeme ücretleri ile yansıtın), 2 bir kısmını alıcı, 3 tamamını alıcı.",
+                "perm_manage": "Paywant ayarlarını yönet"
+            }
+        },
+        "de": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant-Zahlung",
+                "menu_paywant-gateway_paywant_settings": "Paywant-Einstellungen",
+                "module_paywant-gateway_name": "Paywant-Zahlungsanbieter",
+                "module_paywant-gateway_description": "Türkische Karten-, Überweisungs- und Mobilzahlungen über Paywant annehmen",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant-API-Zugangsdaten und Zahlungsoptionen."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywant-API-Zugangsdaten und Zahlungsoptionen.",
+                "adm_apiKey": "API-Schlüssel",
+                "adm_apiKeyDesc": "Im Paywant-Händlerbereich unter API-Einstellungen.",
+                "adm_apiSecret": "Geheimer API-Schlüssel",
+                "adm_apiSecretDesc": "Auf derselben Seite. Wird verschlüsselt gespeichert.",
+                "adm_channels": "Zahlungskanäle",
+                "adm_channelsDesc": "0 bietet alle Kanäle Ihres Shops an. Oder eine Liste: 1 Mobil, 2 Karte, 3 Überweisung, 5 Mikrocard, 10 international, z. B. 2,3.",
+                "adm_commission": "Wer zahlt die Paywant-Provision",
+                "adm_commissionDesc": "1 der Shop (Gebühr stattdessen unter Shop > Zahlungsgebühren weitergeben), 2 teilweise der Käufer, 3 ganz der Käufer.",
+                "perm_manage": "Paywant-Einstellungen verwalten"
+            }
+        },
+        "es": {
+            "admin": {
+                "menu_paywant-gateway": "Pago Paywant",
+                "menu_paywant-gateway_paywant_settings": "Ajustes de Paywant",
+                "module_paywant-gateway_name": "Pasarela de pago Paywant",
+                "module_paywant-gateway_description": "Acepta pagos turcos con tarjeta, transferencia y móvil a través de Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenciales de la API de Paywant y opciones de pago."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Credenciales de la API de Paywant y opciones de pago.",
+                "adm_apiKey": "Clave de API",
+                "adm_apiKeyDesc": "En tu panel de comerciante de Paywant, en ajustes de API.",
+                "adm_apiSecret": "Clave secreta de API",
+                "adm_apiSecretDesc": "En la misma página. Se guarda cifrada.",
+                "adm_channels": "Canales de pago",
+                "adm_channelsDesc": "0 ofrece todos los canales de tu tienda. O una lista: 1 móvil, 2 tarjeta, 3 transferencia, 5 Mikrocard, 10 global, por ejemplo 2,3.",
+                "adm_commission": "Quién paga la comisión de Paywant",
+                "adm_commissionDesc": "1 la tienda (repercute una tarifa en Tienda > Tarifas de pago), 2 parte el comprador, 3 toda el comprador.",
+                "perm_manage": "Gestionar ajustes de Paywant"
+            }
+        },
+        "fr": {
+            "admin": {
+                "menu_paywant-gateway": "Paiement Paywant",
+                "menu_paywant-gateway_paywant_settings": "Réglages Paywant",
+                "module_paywant-gateway_name": "Passerelle de paiement Paywant",
+                "module_paywant-gateway_description": "Acceptez les paiements turcs par carte, virement et mobile via Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Identifiants API Paywant et options de paiement."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Identifiants API Paywant et options de paiement.",
+                "adm_apiKey": "Clé API",
+                "adm_apiKeyDesc": "Dans votre espace marchand Paywant, réglages API.",
+                "adm_apiSecret": "Clé API secrète",
+                "adm_apiSecretDesc": "Sur la même page. Conservée chiffrée.",
+                "adm_channels": "Canaux de paiement",
+                "adm_channelsDesc": "0 propose tous les canaux de votre boutique. Ou une liste : 1 mobile, 2 carte, 3 virement, 5 Mikrocard, 10 international, par exemple 2,3.",
+                "adm_commission": "Qui paie la commission Paywant",
+                "adm_commissionDesc": "1 la boutique (répercutez plutôt des frais dans Boutique > Frais de paiement), 2 une partie l'acheteur, 3 tout l'acheteur.",
+                "perm_manage": "Gérer les réglages Paywant"
+            }
+        },
+        "it": {
+            "admin": {
+                "menu_paywant-gateway": "Pagamento Paywant",
+                "menu_paywant-gateway_paywant_settings": "Impostazioni Paywant",
+                "module_paywant-gateway_name": "Gateway di pagamento Paywant",
+                "module_paywant-gateway_description": "Accetta pagamenti turchi con carta, bonifico e mobile tramite Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenziali API Paywant e opzioni di pagamento."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Credenziali API Paywant e opzioni di pagamento.",
+                "adm_apiKey": "Chiave API",
+                "adm_apiKeyDesc": "Nel pannello commerciante Paywant, impostazioni API.",
+                "adm_apiSecret": "Chiave API segreta",
+                "adm_apiSecretDesc": "Nella stessa pagina. Conservata cifrata.",
+                "adm_channels": "Canali di pagamento",
+                "adm_channelsDesc": "0 offre tutti i canali del negozio. Oppure un elenco: 1 mobile, 2 carta, 3 bonifico, 5 Mikrocard, 10 globale, ad esempio 2,3.",
+                "adm_commission": "Chi paga la commissione Paywant",
+                "adm_commissionDesc": "1 il negozio (applica una commissione in Negozio > Commissioni di pagamento), 2 in parte l'acquirente, 3 tutta l'acquirente.",
+                "perm_manage": "Gestisci impostazioni Paywant"
+            }
+        },
+        "pl": {
+            "admin": {
+                "menu_paywant-gateway": "Płatności Paywant",
+                "menu_paywant-gateway_paywant_settings": "Ustawienia Paywant",
+                "module_paywant-gateway_name": "Bramka płatności Paywant",
+                "module_paywant-gateway_description": "Przyjmuj tureckie płatności kartą, przelewem i mobilne przez Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Dane API Paywant i opcje płatności."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Dane API Paywant i opcje płatności.",
+                "adm_apiKey": "Klucz API",
+                "adm_apiKeyDesc": "W panelu sprzedawcy Paywant, w ustawieniach API.",
+                "adm_apiSecret": "Tajny klucz API",
+                "adm_apiSecretDesc": "Na tej samej stronie. Przechowywany w postaci zaszyfrowanej.",
+                "adm_channels": "Kanały płatności",
+                "adm_channelsDesc": "0 oferuje wszystkie kanały sklepu. Albo lista: 1 mobilne, 2 karta, 3 przelew, 5 Mikrocard, 10 globalne, np. 2,3.",
+                "adm_commission": "Kto płaci prowizję Paywant",
+                "adm_commissionDesc": "1 sklep (przenieś opłatę w Sklep > Opłaty za płatności), 2 częściowo kupujący, 3 w całości kupujący.",
+                "perm_manage": "Zarządzaj ustawieniami Paywant"
+            }
+        },
+        "pt": {
+            "admin": {
+                "menu_paywant-gateway": "Pagamento Paywant",
+                "menu_paywant-gateway_paywant_settings": "Definições Paywant",
+                "module_paywant-gateway_name": "Gateway de pagamento Paywant",
+                "module_paywant-gateway_description": "Receba pagamentos turcos por cartão, transferência e telemóvel através da Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenciais da API Paywant e opções de pagamento."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Credenciais da API Paywant e opções de pagamento.",
+                "adm_apiKey": "Chave de API",
+                "adm_apiKeyDesc": "No painel de comerciante Paywant, em configurações de API.",
+                "adm_apiSecret": "Chave secreta da API",
+                "adm_apiSecretDesc": "Na mesma página. Guardada cifrada.",
+                "adm_channels": "Canais de pagamento",
+                "adm_channelsDesc": "0 oferece todos os canais da loja. Ou uma lista: 1 móvel, 2 cartão, 3 transferência, 5 Mikrocard, 10 global, por exemplo 2,3.",
+                "adm_commission": "Quem paga a comissão Paywant",
+                "adm_commissionDesc": "1 a loja (repasse uma taxa em Loja > Taxas de pagamento), 2 parte o comprador, 3 toda o comprador.",
+                "perm_manage": "Gerir definições Paywant"
+            }
+        },
+        "ru": {
+            "admin": {
+                "menu_paywant-gateway": "Оплата Paywant",
+                "menu_paywant-gateway_paywant_settings": "Настройки Paywant",
+                "module_paywant-gateway_name": "Платёжный шлюз Paywant",
+                "module_paywant-gateway_description": "Принимайте турецкие платежи картой, переводом и через мобильный через Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Данные API Paywant и способы оплаты."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Данные API Paywant и способы оплаты.",
+                "adm_apiKey": "Ключ API",
+                "adm_apiKeyDesc": "В кабинете продавца Paywant, в настройках API.",
+                "adm_apiSecret": "Секретный ключ API",
+                "adm_apiSecretDesc": "На той же странице. Хранится в зашифрованном виде.",
+                "adm_channels": "Каналы оплаты",
+                "adm_channelsDesc": "0 предлагает все каналы магазина. Или список: 1 мобильный, 2 карта, 3 перевод, 5 Mikrocard, 10 международные, например 2,3.",
+                "adm_commission": "Кто платит комиссию Paywant",
+                "adm_commissionDesc": "1 магазин (комиссию покупателю задайте в Магазин > Комиссии оплаты), 2 частично покупатель, 3 полностью покупатель.",
+                "perm_manage": "Управлять настройками Paywant"
+            }
+        },
+        "zh": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant 支付",
+                "menu_paywant-gateway_paywant_settings": "Paywant 设置",
+                "module_paywant-gateway_name": "Paywant 支付网关",
+                "module_paywant-gateway_description": "通过 Paywant 接受土耳其银行卡、转账和移动支付",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API 凭据和支付选项。"
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywant API 凭据和支付选项。",
+                "adm_apiKey": "API 密钥",
+                "adm_apiKeyDesc": "在 Paywant 商户后台的 API 设置中。",
+                "adm_apiSecret": "API 私密密钥",
+                "adm_apiSecretDesc": "在同一页面。加密保存。",
+                "adm_channels": "支付渠道",
+                "adm_channelsDesc": "0 表示提供商店的所有渠道。或列表：1 移动，2 银行卡，3 转账，5 Mikrocard，10 国际，例如 2,3。",
+                "adm_commission": "谁支付 Paywant 手续费",
+                "adm_commissionDesc": "1 商店（改在 商店 > 支付手续费 中转嫁费用），2 买家承担一部分，3 买家全部承担。",
+                "perm_manage": "管理 Paywant 设置"
+            }
+        },
+        "az": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Ödəniş",
+                "menu_paywant-gateway_paywant_settings": "Paywant Ayarları",
+                "module_paywant-gateway_name": "Paywant Ödəniş Sistemi",
+                "module_paywant-gateway_description": "Paywant ilə kart, bank köçürməsi və mobil ödənişlər qəbul edin",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API məlumatları və ödəniş seçimləri."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywant API məlumatları və ödəniş seçimləri.",
+                "adm_apiKey": "API açarı",
+                "adm_apiKeyDesc": "Paywant satıcı panelində, API ayarlarında.",
+                "adm_apiSecret": "API gizli açarı",
+                "adm_apiSecretDesc": "Eyni səhifədə. Şifrələnmiş saxlanılır.",
+                "adm_channels": "Ödəniş kanalları",
+                "adm_channelsDesc": "0 mağazanızdakı bütün kanalları təklif edir. Və ya siyahı: 1 mobil, 2 kart, 3 bank köçürməsi, 5 Mikrocard, 10 qlobal, məsələn 2,3.",
+                "adm_commission": "Paywant komissiyasını kim ödəyir",
+                "adm_commissionDesc": "1 mağaza (haqqı Mağaza > Ödəniş haqları ilə alıcıya yansıdın), 2 bir hissəsini alıcı, 3 hamısını alıcı.",
+                "perm_manage": "Paywant ayarlarını idarə et"
+            }
+        },
+        "et": {
+            "admin": {
+                "menu_paywant-gateway": "Paywanti makse",
+                "menu_paywant-gateway_paywant_settings": "Paywanti seaded",
+                "module_paywant-gateway_name": "Paywanti makselahendus",
+                "module_paywant-gateway_description": "Võta Paywanti kaudu vastu Türgi kaardi-, pangaülekande- ja mobiilimakseid",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywanti API andmed ja makseviisid."
+            },
+            "paywantGateway": {
+                "adm_title": "Paywant",
+                "adm_subtitle": "Paywanti API andmed ja makseviisid.",
+                "adm_apiKey": "API võti",
+                "adm_apiKeyDesc": "Paywanti kaupmehe paneelis API seadetes.",
+                "adm_apiSecret": "API salavõti",
+                "adm_apiSecretDesc": "Samal lehel. Hoitakse krüpteeritult.",
+                "adm_channels": "Maksekanalid",
+                "adm_channelsDesc": "0 pakub kõiki poe kanaleid. Või loend: 1 mobiil, 2 kaart, 3 pangaülekanne, 5 Mikrocard, 10 globaalne, näiteks 2,3.",
+                "adm_commission": "Kes maksab Paywanti vahendustasu",
+                "adm_commissionDesc": "1 pood (kandke tasu ostjale üle Pood > Maksetasud kaudu), 2 osaliselt ostja, 3 täielikult ostja.",
+                "perm_manage": "Halda Paywanti seadeid"
+            }
+        }
+    },
+    "permissions": [
+        {
+            "name": "paywant-gateway.manage",
+            "labelKey": "paywantGateway.perm_manage"
+        }
+    ]
+}

@@ -187,8 +187,10 @@ export const themeManifestSchema = z.object({
     ).optional(),
 
     /**
-     * The theme's own CSS, compiled into the site's stylesheet with every
-     * selector scoped to this theme by `scripts/lib/theme-stylesheet.ts`.
+     * The theme's own CSS, served from the theme's folder at request time with
+     * every selector scoped to this theme (`src/core/lib/theme-files.ts`), so
+     * an edit to it needs no build. `url()` in it may point at the theme's own
+     * pictures and fonts by a path relative to the stylesheet.
      */
     stylesheet: z.string().max(256).regex(STYLESHEET_PATH).optional(),
 

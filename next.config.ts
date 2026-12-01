@@ -79,7 +79,9 @@ const nextConfig: NextConfig = {
   // tsconfig written for it. Unset otherwise.
   ...(process.env.NEXT_TSCONFIG_PATH ? { typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH } } : {}),
   ...(isDev ? { allowedDevOrigins: devOriginHosts() } : {}),
-  serverExternalPackages: ["redis", "net", "fs", "dns", "tls", "pg", "@prisma/adapter-pg", "@aws-sdk/client-s3"],
+  // `ssh2` carries optional native bindings it loads inside a try, which a
+  // bundler reads as a hard require of a `.node` file it cannot pack.
+  serverExternalPackages: ["redis", "net", "fs", "dns", "tls", "pg", "@prisma/adapter-pg", "@aws-sdk/client-s3", "ssh2"],
   images: {
     remotePatterns: [
       // Allow any user-provided image URL (Next.js image optimization is read-only fetch+resize)

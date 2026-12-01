@@ -47,6 +47,16 @@ export function resolveMode(input: ResolveModeInput): string {
 }
 
 /**
+ * Whether the site's light/dark button has anything to do. It writes
+ * "light" or "dark", so a theme that lacks either one would get a button
+ * that changes nothing; a dark-only theme drew a sun that did nothing at all.
+ */
+export function offersModeToggle(manifest: ResolveModeInput["manifest"], locked: boolean): boolean {
+    const available = manifest.modes.available;
+    return !locked && "light" in available && "dark" in available;
+}
+
+/**
  * A site default that is not a mode but an instruction: draw the site in
  * whichever of light and dark the reader's operating system prefers.
  */

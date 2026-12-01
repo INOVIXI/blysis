@@ -12,6 +12,15 @@
  * symbol changes shape or is removed - that is the signal a module's declared
  * range is meant to catch.
  *
+ * 5.45.0 - `@/core/sdk/server` gains what a module needs to create members
+ * the way registration does without copying its rules: `checkUsername` and
+ * `getUsernameRule` (the operator's username rule), `placeholderEmail` (the
+ * undeliverable address core gives an account with no e-mail),
+ * `isLegacyPasswordHash` and `legacyPasswordHashesAccepted` (whether an
+ * imported hash can be signed in with on this site), and
+ * `sitePermissionNames` (every permission a role can hold here, the roles
+ * screen's own list). An addition.
+ *
  * 5.44.0 - `isPictureAddress` joins `@/core/sdk`: whether a stored string is
  * an http(s) address or a file under the site's own `/uploads/`. A picture
  * field that asked zod for `.url()` refused an upload and accepted any scheme;
@@ -833,4 +842,4 @@
  * installs, and a module that declared none had no range for a major to
  * protect.
  */
-export const CORE_API_VERSION = "5.44.0";
+export const CORE_API_VERSION = "5.45.0";
