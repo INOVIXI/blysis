@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ADMIN_COLOR_MODE_COOKIE, COLOR_MODE_COOKIE, COLOR_MODE_MAX_AGE } from "@/core/lib/color-mode";
-import { FOLLOW_SITE } from "@/core/lib/theme-mode";
+import { FOLLOW_SITE, offersModeToggle } from "@/core/lib/theme-mode";
 import { useTheme } from "@/core/providers/theme-provider";
 
 /**
@@ -26,11 +26,12 @@ function writeChoice(cookie: string, value: string) {
  *
  * It used to be the panel's toggle as well, both writing `color-mode`, so the
  * panel's moon made the site dark. The panel has its own now - see
- * `usePanelMode`. A site that holds its mode offers no toggle at all, which
- * is what `locked` is for.
+ * `usePanelMode`. A site that holds its mode, or wears a theme without both
+ * light and dark, offers no toggle at all, which is what `locked` says.
  */
 export function useDarkMode() {
-    const { currentMode, refreshMode, locked } = useTheme();
+    const { activeTheme, currentMode, refreshMode, locked: siteLocked } = useTheme();
+    const locked = activeTheme ? !offersModeToggle(activeTheme, siteLocked) : siteLocked;
     const isDark = currentMode === "dark";
 
     const toggle = useCallback(() => {
