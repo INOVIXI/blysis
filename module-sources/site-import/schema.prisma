@@ -1,0 +1,33 @@
+// Site Import Module - Database Models
+// These models are merged into prisma/schema.prisma by merge-schemas.ts
+
+/// Which row here an old site's row became.
+///
+/// This is what makes an import safe to run twice, and an operator moving a
+/// live site runs it at least twice: once to see it work and once at the
+/// moment the old site closes. Without it the second run either duplicates
+/// every member or, worse, puts every balance in twice.
+///
+/// `localId` is not a relation. Most kinds point at another module's table,
+/// and a member deleted here is meant to stay deleted rather than take the
+/// record with it and come back on the next run.
+model SiteImportRecord {
+  id         String   @id @default(cuid())
+  /// The platform it came from, such as `leaderos`.
+  source     String
+  /// What it is, such as `member`, or `store.product` for a module's own.
+  kind       String
+  externalId String
+  localId    String
+  /// Credits moved for this row so far, so a later run moves the difference
+  /// and never the whole balance again.
+  credits    Decimal  @default(0) @db.Decimal(12, 2)
+  /// Joined to an account that was already here rather than created. Such an
+  /// account is never banned by an import: it may be the operator's own.
+  merged     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([source, kind, externalId])
+  @@index([localId])
+}

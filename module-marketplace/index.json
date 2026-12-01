@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-11-23",
-  "updatedAt": "2026-11-23T15:11:13Z",
+  "updated": "2026-12-01",
+  "updatedAt": "2026-12-01T07:59:58Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -6160,6 +6160,85 @@
         "publicRoutes": 1,
         "adminRoutes": 1,
         "apiRoutes": 2,
+        "widgets": 0
+      }
+    },
+    {
+      "id": "site-import",
+      "name": "Site Import",
+      "description": "Move members and credit balances from another site platform (LeaderOS) into this one",
+      "i18n": {
+        "az": {
+          "name": "Sayt İdxalı",
+          "description": "Üzvləri və kredit balanslarını başqa sayt platformasından (LeaderOS) bura köçürün"
+        },
+        "de": {
+          "name": "Site-Import",
+          "description": "Mitglieder und Guthaben von einer anderen Website-Plattform (LeaderOS) hierher übertragen"
+        },
+        "es": {
+          "name": "Importar sitio",
+          "description": "Trae aquí los miembros y los saldos de créditos desde otra plataforma de sitios (LeaderOS)"
+        },
+        "et": {
+          "name": "Saidi import",
+          "description": "Too liikmed ja krediidisaldod siia üle teiselt saidiplatvormilt (LeaderOS)"
+        },
+        "fr": {
+          "name": "Import de site",
+          "description": "Transférez ici les membres et les soldes de crédits depuis une autre plateforme de site (LeaderOS)"
+        },
+        "it": {
+          "name": "Importazione sito",
+          "description": "Sposta qui membri e saldi dei crediti da un’altra piattaforma di siti (LeaderOS)"
+        },
+        "pl": {
+          "name": "Import strony",
+          "description": "Przenieś tutaj członków i salda kredytów z innej platformy stron (LeaderOS)"
+        },
+        "pt": {
+          "name": "Importação de site",
+          "description": "Traga para cá os membros e os saldos de créditos de outra plataforma de sites (LeaderOS)"
+        },
+        "ru": {
+          "name": "Импорт сайта",
+          "description": "Перенесите сюда участников и балансы кредитов с другой платформы сайтов (LeaderOS)"
+        },
+        "tr": {
+          "name": "Site Aktarımı",
+          "description": "Üyeleri ve kredi bakiyelerini başka bir site altyapısından (LeaderOS) buraya taşıyın"
+        },
+        "zh": {
+          "name": "站点导入",
+          "description": "把成员和积分余额从另一个站点平台（LeaderOS）搬到这里"
+        }
+      },
+      "version": "1.0.0",
+      "coreVersion": "^5.45.0",
+      "author": "MrMirhan",
+      "icon": "Import",
+      "category": "management",
+      "verified": true,
+      "updatedAt": "2026-12-01T07:59:58Z",
+      "screenshots": [],
+      "tags": [
+        "management"
+      ],
+      "zip": "site-import.zip",
+      "dependencies": [],
+      "conflicts": [],
+      "hooks": {
+        "emits": [
+          "site-import.importers",
+          "credit.change",
+          "credits.balance"
+        ],
+        "listens": []
+      },
+      "stats": {
+        "publicRoutes": 0,
+        "adminRoutes": 1,
+        "apiRoutes": 7,
         "widgets": 0
       }
     },
