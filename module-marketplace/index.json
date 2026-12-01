@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T07:59:58Z",
+  "updatedAt": "2026-12-01T15:04:29Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -687,13 +687,13 @@
           "description": "版本说明与更新历史"
         }
       },
-      "version": "1.12.0",
+      "version": "1.13.0",
       "coreVersion": "^5.34.0",
       "author": "Blysis",
       "icon": "History",
       "category": "community",
       "verified": true,
-      "updatedAt": "2026-11-14T12:11:44Z",
+      "updatedAt": "2026-12-01T15:04:29Z",
       "screenshots": [],
       "tags": [
         "community"
@@ -1871,13 +1871,13 @@
           "description": "Discord Webhook 通知和设置"
         }
       },
-      "version": "1.8.1",
+      "version": "1.10.0",
       "coreVersion": "^5.0.0",
       "author": "Blysis",
       "icon": "MessageSquare",
       "category": "integration",
       "verified": true,
-      "updatedAt": "2026-10-23T20:06:35Z",
+      "updatedAt": "2026-12-01T15:04:29Z",
       "screenshots": [],
       "tags": [
         "integration"
@@ -1893,7 +1893,8 @@
           "forum.topic.created",
           "tickets.ticket.opened",
           "store.order.created",
-          "store.order.completed"
+          "store.order.completed",
+          "changelog.entry.published"
         ]
       },
       "stats": {
@@ -5304,6 +5305,89 @@
       }
     },
     {
+      "id": "paywant-gateway",
+      "name": "Paywant Payment Gateway",
+      "description": "Take Turkish card, bank transfer and mobile payments through Paywant",
+      "i18n": {
+        "az": {
+          "name": "Paywant Ödəniş Sistemi",
+          "description": "Paywant ilə kart, bank köçürməsi və mobil ödənişlər qəbul edin"
+        },
+        "de": {
+          "name": "Paywant-Zahlungsanbieter",
+          "description": "Türkische Karten-, Überweisungs- und Mobilzahlungen über Paywant annehmen"
+        },
+        "es": {
+          "name": "Pasarela de pago Paywant",
+          "description": "Acepta pagos turcos con tarjeta, transferencia y móvil a través de Paywant"
+        },
+        "et": {
+          "name": "Paywanti makselahendus",
+          "description": "Võta Paywanti kaudu vastu Türgi kaardi-, pangaülekande- ja mobiilimakseid"
+        },
+        "fr": {
+          "name": "Passerelle de paiement Paywant",
+          "description": "Acceptez les paiements turcs par carte, virement et mobile via Paywant"
+        },
+        "it": {
+          "name": "Gateway di pagamento Paywant",
+          "description": "Accetta pagamenti turchi con carta, bonifico e mobile tramite Paywant"
+        },
+        "pl": {
+          "name": "Bramka płatności Paywant",
+          "description": "Przyjmuj tureckie płatności kartą, przelewem i mobilne przez Paywant"
+        },
+        "pt": {
+          "name": "Gateway de pagamento Paywant",
+          "description": "Receba pagamentos turcos por cartão, transferência e telemóvel através da Paywant"
+        },
+        "ru": {
+          "name": "Платёжный шлюз Paywant",
+          "description": "Принимайте турецкие платежи картой, переводом и через мобильный через Paywant"
+        },
+        "tr": {
+          "name": "Paywant Ödeme Altyapısı",
+          "description": "Paywant üzerinden kart, havale/EFT ve mobil ödeme alın"
+        },
+        "zh": {
+          "name": "Paywant 支付网关",
+          "description": "通过 Paywant 接受土耳其银行卡、转账和移动支付"
+        }
+      },
+      "version": "1.0.0",
+      "coreVersion": "^5.0.0",
+      "author": "MrMirhan",
+      "icon": "CreditCard",
+      "category": "commerce",
+      "verified": true,
+      "updatedAt": "2026-12-01T15:04:29Z",
+      "screenshots": [],
+      "tags": [
+        "commerce"
+      ],
+      "zip": "paywant-gateway.zip",
+      "dependencies": [
+        "store@^2.0.0"
+      ],
+      "conflicts": [],
+      "hooks": {
+        "emits": [
+          "payment.settled",
+          "payment.voided"
+        ],
+        "listens": [
+          "payment.providers",
+          "payment.session"
+        ]
+      },
+      "stats": {
+        "publicRoutes": 0,
+        "adminRoutes": 1,
+        "apiRoutes": 1,
+        "widgets": 0
+      }
+    },
+    {
       "id": "popups",
       "name": "Popups",
       "description": "Modal popup notifications and promotions",
@@ -6669,13 +6753,13 @@
           "description": "完整的电商功能，包括商品、分类、购物车和订单"
         }
       },
-      "version": "2.57.2",
+      "version": "2.57.3",
       "coreVersion": "^5.44.0",
       "author": "Blysis Team",
       "icon": "ShoppingBag",
       "category": "commerce",
       "verified": true,
-      "updatedAt": "2026-11-23T15:11:13Z",
+      "updatedAt": "2026-12-01T15:04:29Z",
       "screenshots": [],
       "tags": [
         "commerce"
