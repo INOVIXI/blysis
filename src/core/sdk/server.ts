@@ -57,6 +57,21 @@ export type PrismaTransaction = Omit<
 export { verifyPassword } from "@/core/lib/password-hash";
 
 /**
+ * Bringing members over from another system, by the rules registration keeps.
+ *
+ * An importer that wrote its own copy of the username rule would accept names
+ * the site's own form refuses, and one that judged a stored hash by its own
+ * reading would promise a sign-in core will not honour. So the rule, the
+ * placeholder address for an account without one and the question of which
+ * imported hashes this site reads all come from the same place they do for
+ * registration and sign-in.
+ */
+export { checkUsername, type UsernameRule } from "@/core/lib/registration-rules";
+export { getUsernameRule, legacyPasswordHashesAccepted } from "@/core/lib/security-settings";
+export { isLegacyPasswordHash } from "@/core/lib/legacy-password-hash";
+export { placeholderEmail } from "@/core/lib/auth-adapter";
+
+/**
  * What a member may do, and the refusal when they may not.
  *
  * Every endpoint that takes something a member wrote calls `refuseSilenced`
@@ -124,6 +139,8 @@ export { hasPermission, hasResourcePermission, isAdmin, effectivePermissions } f
  * into a temporary one, and leaves the cache true as its last act.
  */
 export { grantRole, revokeRole, rolesHeldBy } from "@/core/lib/roles";
+/** The permissions a role can hold on this site, the roles screen's list as names. */
+export { sitePermissionNames } from "@/core/lib/site-permissions";
 
 // --- Rate limiting ---
 export {

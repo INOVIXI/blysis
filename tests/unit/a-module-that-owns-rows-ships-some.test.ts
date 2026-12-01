@@ -52,6 +52,7 @@ const NOTHING_TO_SHOW: Record<string, string> = {
     "ai-moderation": "What a model said about real posts on this site. A made-up verdict is a judgement no model made, shown beside a post it never read.",
     "ai-support": "What a model drafted for real tickets on this site, and the jobs waiting for it. A made-up draft is an answer no model wrote, shown on a ticket it never read.",
     "game-connect": "Tokens, claims and presence that a running game server writes. A seeded token is a credential nobody holds, and a seeded delivery is a command that never ran.",
+    "site-import": "Which row here an old site's row became. A seeded record claims an import that never happened, and the next real run would update a member who was never brought over.",
 };
 
 function moduleIds(): string[] {

@@ -18,7 +18,10 @@ function compare(value: unknown, condition: unknown): boolean {
     const c = condition as Record<string, unknown>;
     const v = value instanceof Date ? value.getTime() : value;
     const n = (x: unknown) => (x instanceof Date ? x.getTime() : x);
-    if ("in" in c && !(c.in as unknown[]).map(n).includes(v)) return false;
+    if ("in" in c) {
+        const fold = (x: unknown) => (c.mode === "insensitive" && typeof x === "string" ? x.toLowerCase() : n(x));
+        if (!(c.in as unknown[]).map(fold).includes(fold(v))) return false;
+    }
     if ("lt" in c && !(v !== null && v !== undefined && (v as number) < (n(c.lt) as number))) return false;
     if ("lte" in c && !(v !== null && v !== undefined && (v as number) <= (n(c.lte) as number))) return false;
     if ("gt" in c && !(v !== null && v !== undefined && (v as number) > (n(c.gt) as number))) return false;
