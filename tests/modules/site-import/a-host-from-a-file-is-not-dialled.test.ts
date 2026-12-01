@@ -33,7 +33,7 @@ const findConnectPhp = vi.fn();
 vi.mock("mysql2", () => ({ createConnection, default: { createConnection } }));
 vi.mock("@/core/sdk/auth", () => ({ auth: async () => ({ user: { id: "admin" } }) }));
 vi.mock("@/core/sdk/server", () => ({
-    hasPermission: async (_user: string, permission: string) => permission === "admin.import",
+    isAdmin: async () => true,
     readJsonBody: async (request: Request) => request.json(),
     resolveAppUrl: () => "http://203.0.113.50:3000",
     log: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },

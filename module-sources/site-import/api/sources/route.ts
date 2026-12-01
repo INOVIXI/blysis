@@ -7,13 +7,16 @@
  */
 import { NextResponse } from "next/server";
 import { auth } from "@/core/sdk/auth";
-import { hasPermission } from "@/core/sdk/server";
+import { isAdmin } from "@/core/sdk/server";
 import { listImporters, sourcesOf, tablesFor } from "../../lib/importers";
 
 export async function GET() {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await hasPermission(session.user.id, "admin.import"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // An admin only, whatever the menu permission says: what an import
+    // writes is accounts, credits, roles and `admin` itself, from rows the
+    // caller chose (`only-an-admin-runs-an-import.test.ts`).
+    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const importers = await listImporters();
     return NextResponse.json({

@@ -11,7 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isPrivateHost } from "@/core/sdk";
 import { auth } from "@/core/sdk/auth";
-import { hasPermission, readJsonBody } from "@/core/sdk/server";
+import { isAdmin, readJsonBody } from "@/core/sdk/server";
 import { fileLoginSchema } from "../../lib/connection";
 import { unreachable } from "../../lib/errors";
 import { findConnectPhp } from "../../lib/remote-config";
@@ -19,7 +19,10 @@ import { findConnectPhp } from "../../lib/remote-config";
 export async function POST(request: NextRequest) {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await hasPermission(session.user.id, "admin.import"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // An admin only, whatever the menu permission says: what an import
+    // writes is accounts, credits, roles and `admin` itself, from rows the
+    // caller chose (`only-an-admin-runs-an-import.test.ts`).
+    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const body = await readJsonBody(request);
     if (body instanceof NextResponse) return body;

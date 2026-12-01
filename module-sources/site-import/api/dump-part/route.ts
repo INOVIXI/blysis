@@ -9,7 +9,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/core/sdk/auth";
-import { hasPermission } from "@/core/sdk/server";
+import { isAdmin } from "@/core/sdk/server";
 import { DUMP_LENGTH_HEADER, MAX_DUMP_BODY, UPLOAD_HEADERS } from "../../lib/connection";
 import { unreachable } from "../../lib/errors";
 import { storePart, sweepUploads } from "../../lib/upload-store";
@@ -17,7 +17,10 @@ import { storePart, sweepUploads } from "../../lib/upload-store";
 export async function POST(request: NextRequest) {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await hasPermission(session.user.id, "admin.import"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // An admin only, whatever the menu permission says: what an import
+    // writes is accounts, credits, roles and `admin` itself, from rows the
+    // caller chose (`only-an-admin-runs-an-import.test.ts`).
+    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const declared = Number(request.headers.get(DUMP_LENGTH_HEADER));
     const body = Buffer.from(await request.arrayBuffer());
