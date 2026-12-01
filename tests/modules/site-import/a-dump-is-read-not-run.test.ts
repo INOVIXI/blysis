@@ -9,7 +9,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { gzipSync } from "zlib";
-import { DumpError, DumpScanner, rowsOfInsert, tablesFromStatements } from "@/modules/site-import/lib/sql-dump";
+import { DumpError, DumpScanner, TableCollector, rowsOfInsert } from "@/modules/site-import/lib/sql-dump";
 import { dumpReader } from "@/modules/site-import/lib/source";
 
 /** The shape mysqldump writes, with the traps a real LeaderOS dump has. */
@@ -69,7 +69,9 @@ describe("splitting a dump", () => {
     });
 
     it("reads every value as the dump wrote it, quotes and semicolons inside strings included", () => {
-        const tables = tablesFromStatements(scan([DUMP]).kept);
+        const collector = new TableCollector();
+        for (const statement of scan([DUMP]).kept) collector.take(statement);
+        const tables = collector.tables;
         expect(plain(tables.get("accounts") ?? [])).toEqual(ACCOUNTS);
         // The table a function call sits in was never parsed at all.
         expect(tables.has("logs")).toBe(false);

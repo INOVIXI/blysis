@@ -343,10 +343,3 @@ export class TableCollector {
         this.tables.set(name, into);
     }
 }
-
-/** Every row of every wanted table in the kept statements, by lowercased table name. */
-export function tablesFromStatements(statements: string[], keep: ColumnFilter = () => null): Map<string, SourceRow[]> {
-    const collector = new TableCollector(keep);
-    for (const statement of statements) collector.take(statement);
-    return collector.tables;
-}
