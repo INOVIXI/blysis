@@ -86,11 +86,13 @@ export function excerpt(text: string | null | undefined, max = 300): string {
     if (!text) return "";
     const plain = stripHtmlTags(text.replace(/<(br|\/p|\/li|\/h[1-6])\s*\/?>/gi, "\n"))
         .replace(/&nbsp;/g, " ")
-        .replace(/&amp;/g, "&")
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, "\"")
         .replace(/&#39;/g, "'")
+        // Last, so "&amp;lt;" an editor wrote as text stays "&lt;" rather
+        // than being decoded twice into a tag.
+        .replace(/&amp;/g, "&")
         .replace(/[ \t]+/g, " ")
         .replace(/\n{3,}/g, "\n\n")
         .trim();

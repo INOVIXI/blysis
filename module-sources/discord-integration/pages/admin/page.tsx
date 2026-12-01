@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useState } from "react";
 import { Link } from "@/core/sdk/navigation";
-import { Button, Card, CardContent, Input, Label, LoadFailed, NativeSelect, buttonClassName } from "@/core/sdk/ui";
+import { Button, Card, CardContent, Input, Label, LoadFailed, NativeSelect, UrlOrFile, buttonClassName } from "@/core/sdk/ui";
 import { ArrowLeft, Loader2, Check, Send } from "lucide-react";
 import { AdminPageHeader, useSettingsLoad } from "@/core/sdk/admin";
 
@@ -140,7 +140,8 @@ export default function DiscordSettingsPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...(name ? { username: name } : {}),
-                    ...(avatar ? { avatar_url: avatar } : {}),
+                    // An uploaded picture is a path here; Discord fetches only a full address.
+                    ...(avatar ? { avatar_url: new URL(avatar, window.location.origin).href } : {}),
                     embeds: [{
                         title: "Test Notification",
                         description: "This is a test webhook from Blysis. If you see this, your webhook is configured correctly!",
@@ -226,15 +227,15 @@ export default function DiscordSettingsPage() {
                                 />
                             </div>
                             <div>
-                                <Label htmlFor="discord-webhook-avatar">{t("adm_identityAvatar")}</Label>
-                                <p className="text-xs text-muted-foreground mb-2">{t("adm_identityAvatarDesc")}</p>
-                                <Input
+                                <UrlOrFile
                                     id="discord-webhook-avatar"
-                                    type="url"
+                                    label={t("adm_identityAvatar")}
                                     value={avatar}
-                                    onChange={(event) => setAvatar(event.target.value)}
+                                    onChange={setAvatar}
+                                    accept="image/*"
                                     placeholder="https://example.com/logo.png"
                                 />
+                                <p className="text-xs text-muted-foreground mt-1">{t("adm_identityAvatarDesc")}</p>
                             </div>
                         </div>
                     </CardContent>

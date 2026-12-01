@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T15:04:29Z",
+  "updatedAt": "2026-12-01T15:10:30Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -1871,13 +1871,13 @@
           "description": "Discord Webhook 通知和设置"
         }
       },
-      "version": "1.10.0",
+      "version": "1.10.1",
       "coreVersion": "^5.0.0",
       "author": "Blysis",
       "icon": "MessageSquare",
       "category": "integration",
       "verified": true,
-      "updatedAt": "2026-12-01T15:04:29Z",
+      "updatedAt": "2026-12-01T15:10:30Z",
       "screenshots": [],
       "tags": [
         "integration"

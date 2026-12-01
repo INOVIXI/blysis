@@ -2,7 +2,7 @@
   "id": "discord-integration",
   "name": "Discord Integration",
   "description": "Discord webhook notifications and settings",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "coreVersion": "^5.0.0",
   "category": "integration",
   "author": "Blysis",
@@ -182,7 +182,7 @@
         "adm_identitySubtitle": "How messages from this site are named",
         "adm_identityName": "Display name",
         "adm_identityNameDesc": "Leave empty to keep the name set on the webhook in Discord.",
-        "adm_identityAvatar": "Avatar URL",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Leave empty to keep the avatar set on the webhook in Discord."
       },
       "admin": {
@@ -290,7 +290,7 @@
         "adm_identitySubtitle": "Bu siteden giden mesajların adı",
         "adm_identityName": "Görünen ad",
         "adm_identityNameDesc": "Discord'daki webhook'un adını korumak için boş bırakın.",
-        "adm_identityAvatar": "Avatar URL'si",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Discord'daki webhook'un avatarını korumak için boş bırakın."
       },
       "admin": {
@@ -398,7 +398,7 @@
         "adm_identitySubtitle": "Bu saytdan gedən mesajların adı",
         "adm_identityName": "Görünən ad",
         "adm_identityNameDesc": "Discord'dakı vebhukun adını saxlamaq üçün boş buraxın.",
-        "adm_identityAvatar": "Avatar URL-i",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Discord'dakı vebhukun avatarını saxlamaq üçün boş buraxın."
       },
       "admin": {
@@ -506,7 +506,7 @@
         "adm_identitySubtitle": "Wie Nachrichten dieser Website benannt werden",
         "adm_identityName": "Anzeigename",
         "adm_identityNameDesc": "Leer lassen, um den im Discord-Webhook gesetzten Namen zu behalten.",
-        "adm_identityAvatar": "Avatar-URL",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Leer lassen, um das im Discord-Webhook gesetzte Avatar zu behalten."
       },
       "admin": {
@@ -614,7 +614,7 @@
         "adm_identitySubtitle": "Cómo se nombran los mensajes de este sitio",
         "adm_identityName": "Nombre visible",
         "adm_identityNameDesc": "Déjalo vacío para conservar el nombre del webhook en Discord.",
-        "adm_identityAvatar": "URL del avatar",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Déjalo vacío para conservar el avatar del webhook en Discord."
       },
       "admin": {
@@ -722,7 +722,7 @@
         "adm_identitySubtitle": "Kuidas selle saidi sõnumeid nimetatakse",
         "adm_identityName": "Kuvatav nimi",
         "adm_identityNameDesc": "Discordi veebikonksus seatud nime säilitamiseks jäta tühjaks.",
-        "adm_identityAvatar": "Avatari URL",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Discordi veebikonksus seatud avatari säilitamiseks jäta tühjaks."
       },
       "admin": {
@@ -830,7 +830,7 @@
         "adm_identitySubtitle": "Comment les messages de ce site sont nommés",
         "adm_identityName": "Nom affiché",
         "adm_identityNameDesc": "Laissez vide pour conserver le nom défini sur le webhook Discord.",
-        "adm_identityAvatar": "URL de l'avatar",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Laissez vide pour conserver l'avatar défini sur le webhook Discord."
       },
       "admin": {
@@ -938,7 +938,7 @@
         "adm_identitySubtitle": "Come vengono chiamati i messaggi di questo sito",
         "adm_identityName": "Nome visualizzato",
         "adm_identityNameDesc": "Lascia vuoto per mantenere il nome impostato sul webhook Discord.",
-        "adm_identityAvatar": "URL dell'avatar",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Lascia vuoto per mantenere l'avatar impostato sul webhook Discord."
       },
       "admin": {
@@ -1046,7 +1046,7 @@
         "adm_identitySubtitle": "Jak nazywane są wiadomości z tej strony",
         "adm_identityName": "Nazwa wyświetlana",
         "adm_identityNameDesc": "Pozostaw puste, aby zachować nazwę ustawioną na webhooku Discord.",
-        "adm_identityAvatar": "URL awatara",
+        "adm_identityAvatar": "Awatar",
         "adm_identityAvatarDesc": "Pozostaw puste, aby zachować awatar ustawiony na webhooku Discord."
       },
       "admin": {
@@ -1154,7 +1154,7 @@
         "adm_identitySubtitle": "Como as mensagens deste site são nomeadas",
         "adm_identityName": "Nome de exibição",
         "adm_identityNameDesc": "Deixe vazio para manter o nome definido no webhook do Discord.",
-        "adm_identityAvatar": "URL do avatar",
+        "adm_identityAvatar": "Avatar",
         "adm_identityAvatarDesc": "Deixe vazio para manter o avatar definido no webhook do Discord."
       },
       "admin": {
@@ -1262,7 +1262,7 @@
         "adm_identitySubtitle": "Как называются сообщения этого сайта",
         "adm_identityName": "Отображаемое имя",
         "adm_identityNameDesc": "Оставьте пустым, чтобы сохранить имя, заданное в вебхуке Discord.",
-        "adm_identityAvatar": "URL аватара",
+        "adm_identityAvatar": "Аватар",
         "adm_identityAvatarDesc": "Оставьте пустым, чтобы сохранить аватар, заданный в вебхуке Discord."
       },
       "admin": {
@@ -1370,7 +1370,7 @@
         "adm_identitySubtitle": "本站消息的显示名称",
         "adm_identityName": "显示名称",
         "adm_identityNameDesc": "留空以保留 Discord Webhook 上设置的名称。",
-        "adm_identityAvatar": "头像网址",
+        "adm_identityAvatar": "头像",
         "adm_identityAvatarDesc": "留空以保留 Discord Webhook 上设置的头像。"
       },
       "admin": {

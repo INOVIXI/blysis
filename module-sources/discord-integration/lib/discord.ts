@@ -1,4 +1,4 @@
-import { log, prisma, recordWebhookDelivery } from "@/core/sdk/server";
+import { log, prisma, recordWebhookDelivery, resolveAppUrl } from "@/core/sdk/server";
 import { WEBHOOK_AVATAR_KEY, WEBHOOK_NAME_KEY, webhookIdentityFields, type WebhookIdentity } from "./webhook-identity";
 
 interface DiscordEmbed {
@@ -45,7 +45,7 @@ async function webhookIdentity(): Promise<WebhookIdentity> {
     });
     const values: Record<string, unknown> = {};
     for (const row of rows) values[row.key] = row.value;
-    return webhookIdentityFields(values);
+    return webhookIdentityFields(values, resolveAppUrl());
 }
 
 /**

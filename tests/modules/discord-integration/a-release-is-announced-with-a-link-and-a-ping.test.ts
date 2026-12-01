@@ -35,6 +35,7 @@ vi.mock("@/core/sdk/server", () => ({
 const listener = async () => (await import("@/modules/discord-integration/listeners/changelog-entry-published")).default;
 const blogListener = async () => (await import("@/modules/discord-integration/listeners/blog-article-created")).default;
 const { mentionMessage } = await import("@/modules/discord-integration/lib/mention");
+const { excerpt } = await import("@/modules/discord-integration/lib/announce");
 
 const entry = (over: Record<string, unknown> = {}) => ({
     id: "e1", number: 7, slug: "new-map", version: "2.0", title: "New map",
@@ -169,5 +170,11 @@ describe("the ping after it", () => {
         ["@someone", null],
     ])("%j is read as %j", (choice, expected) => {
         expect(mentionMessage(choice)).toEqual(expected);
+    });
+});
+
+describe("the summary under it", () => {
+    it("shows an entity an editor wrote as text the way the page shows it, decoded once", () => {
+        expect(excerpt("<p>Write &amp;lt;br&amp;gt; for a new line &amp; more</p>")).toBe("Write &lt;br&gt; for a new line & more");
     });
 });

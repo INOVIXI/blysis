@@ -23,4 +23,11 @@ describe("the name and picture a site sets for its Discord messages", () => {
         expect(webhookIdentityFields({ discord_webhook_avatar: "file:///etc/passwd" })).toEqual({});
         expect(webhookIdentityFields({ discord_webhook_avatar: "not a url" })).toEqual({});
     });
+
+    it("sends a picture uploaded to the site as its full address, the only kind Discord fetches", () => {
+        expect(webhookIdentityFields({ discord_webhook_avatar: "/uploads/logo.png" }, "http://203.0.113.5:3000/"))
+            .toEqual({ avatar_url: "http://203.0.113.5:3000/uploads/logo.png" });
+        expect(webhookIdentityFields({ discord_webhook_avatar: "//elsewhere.example/logo.png" }, "https://site.example"))
+            .toEqual({});
+    });
 });

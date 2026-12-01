@@ -19,17 +19,20 @@ export interface WebhookIdentity {
  * The identity fields a webhook payload may carry.
  *
  * A name is cut to Discord's limit. An avatar must be a web address, the only
- * kind the service takes. Anything else is left out rather than sent wrong.
+ * kind the service takes, so a picture uploaded to this site, stored as a
+ * path, is sent as its address on `siteBase`. Anything else is left out
+ * rather than sent wrong.
  */
-export function webhookIdentityFields(values: Record<string, unknown>): WebhookIdentity {
+export function webhookIdentityFields(values: Record<string, unknown>, siteBase?: string): WebhookIdentity {
     const out: WebhookIdentity = {};
     const name = typeof values[WEBHOOK_NAME_KEY] === "string" ? values[WEBHOOK_NAME_KEY].trim() : "";
     if (name) out.username = name.slice(0, 32);
     const avatar = typeof values[WEBHOOK_AVATAR_KEY] === "string" ? values[WEBHOOK_AVATAR_KEY].trim() : "";
     if (avatar) {
         try {
-            const url = new URL(avatar);
-            if (url.protocol === "http:" || url.protocol === "https:") out.avatar_url = avatar.slice(0, 1024);
+            const onThisSite = avatar.startsWith("/") && !avatar.startsWith("//") && siteBase;
+            const url = onThisSite ? new URL(avatar, siteBase) : new URL(avatar);
+            if (url.protocol === "http:" || url.protocol === "https:") out.avatar_url = url.href.slice(0, 1024);
         } catch {
             // A bad address is no avatar.
         }
