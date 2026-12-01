@@ -5307,7 +5307,52 @@
       "id": "paywant-gateway",
       "name": "Paywant Payment Gateway",
       "description": "Take Turkish card, bank transfer and mobile payments through Paywant",
-      "i18n": {},
+      "i18n": {
+        "az": {
+          "name": "Paywant Ödəniş Sistemi",
+          "description": "Paywant ilə kart, bank köçürməsi və mobil ödənişlər qəbul edin"
+        },
+        "de": {
+          "name": "Paywant-Zahlungsanbieter",
+          "description": "Türkische Karten-, Überweisungs- und Mobilzahlungen über Paywant annehmen"
+        },
+        "es": {
+          "name": "Pasarela de pago Paywant",
+          "description": "Acepta pagos turcos con tarjeta, transferencia y móvil a través de Paywant"
+        },
+        "et": {
+          "name": "Paywanti makselahendus",
+          "description": "Võta Paywanti kaudu vastu Türgi kaardi-, pangaülekande- ja mobiilimakseid"
+        },
+        "fr": {
+          "name": "Passerelle de paiement Paywant",
+          "description": "Acceptez les paiements turcs par carte, virement et mobile via Paywant"
+        },
+        "it": {
+          "name": "Gateway di pagamento Paywant",
+          "description": "Accetta pagamenti turchi con carta, bonifico e mobile tramite Paywant"
+        },
+        "pl": {
+          "name": "Bramka płatności Paywant",
+          "description": "Przyjmuj tureckie płatności kartą, przelewem i mobilne przez Paywant"
+        },
+        "pt": {
+          "name": "Gateway de pagamento Paywant",
+          "description": "Receba pagamentos turcos por cartão, transferência e telemóvel através da Paywant"
+        },
+        "ru": {
+          "name": "Платёжный шлюз Paywant",
+          "description": "Принимайте турецкие платежи картой, переводом и через мобильный через Paywant"
+        },
+        "tr": {
+          "name": "Paywant Ödeme Altyapısı",
+          "description": "Paywant üzerinden kart, havale/EFT ve mobil ödeme alın"
+        },
+        "zh": {
+          "name": "Paywant 支付网关",
+          "description": "通过 Paywant 接受土耳其银行卡、转账和移动支付"
+        }
+      },
       "version": "1.0.0",
       "coreVersion": "^5.0.0",
       "author": "MrMirhan",

@@ -5,6 +5,7 @@
     "version": "1.0.0",
     "coreVersion": "^5.0.0",
     "secretSettings": [
+        "paywant_api_key",
         "paywant_api_secret"
     ],
     "category": "commerce",
@@ -72,6 +73,14 @@
     ],
     "translations": {
         "en": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Gateway",
+                "menu_paywant-gateway_paywant_settings": "Paywant Settings",
+                "module_paywant-gateway_name": "Paywant Payment Gateway",
+                "module_paywant-gateway_description": "Take Turkish card, bank transfer and mobile payments through Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API credentials and payment options."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywant API credentials and payment options.",
@@ -87,6 +96,14 @@
             }
         },
         "tr": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Ödeme",
+                "menu_paywant-gateway_paywant_settings": "Paywant Ayarları",
+                "module_paywant-gateway_name": "Paywant Ödeme Altyapısı",
+                "module_paywant-gateway_description": "Paywant üzerinden kart, havale/EFT ve mobil ödeme alın",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API bilgileri ve ödeme seçenekleri."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywant API bilgileri ve ödeme seçenekleri.",
@@ -102,6 +119,14 @@
             }
         },
         "de": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant-Zahlung",
+                "menu_paywant-gateway_paywant_settings": "Paywant-Einstellungen",
+                "module_paywant-gateway_name": "Paywant-Zahlungsanbieter",
+                "module_paywant-gateway_description": "Türkische Karten-, Überweisungs- und Mobilzahlungen über Paywant annehmen",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant-API-Zugangsdaten und Zahlungsoptionen."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywant-API-Zugangsdaten und Zahlungsoptionen.",
@@ -117,6 +142,14 @@
             }
         },
         "es": {
+            "admin": {
+                "menu_paywant-gateway": "Pago Paywant",
+                "menu_paywant-gateway_paywant_settings": "Ajustes de Paywant",
+                "module_paywant-gateway_name": "Pasarela de pago Paywant",
+                "module_paywant-gateway_description": "Acepta pagos turcos con tarjeta, transferencia y móvil a través de Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenciales de la API de Paywant y opciones de pago."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Credenciales de la API de Paywant y opciones de pago.",
@@ -132,6 +165,14 @@
             }
         },
         "fr": {
+            "admin": {
+                "menu_paywant-gateway": "Paiement Paywant",
+                "menu_paywant-gateway_paywant_settings": "Réglages Paywant",
+                "module_paywant-gateway_name": "Passerelle de paiement Paywant",
+                "module_paywant-gateway_description": "Acceptez les paiements turcs par carte, virement et mobile via Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Identifiants API Paywant et options de paiement."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Identifiants API Paywant et options de paiement.",
@@ -147,6 +188,14 @@
             }
         },
         "it": {
+            "admin": {
+                "menu_paywant-gateway": "Pagamento Paywant",
+                "menu_paywant-gateway_paywant_settings": "Impostazioni Paywant",
+                "module_paywant-gateway_name": "Gateway di pagamento Paywant",
+                "module_paywant-gateway_description": "Accetta pagamenti turchi con carta, bonifico e mobile tramite Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenziali API Paywant e opzioni di pagamento."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Credenziali API Paywant e opzioni di pagamento.",
@@ -162,6 +211,14 @@
             }
         },
         "pl": {
+            "admin": {
+                "menu_paywant-gateway": "Płatności Paywant",
+                "menu_paywant-gateway_paywant_settings": "Ustawienia Paywant",
+                "module_paywant-gateway_name": "Bramka płatności Paywant",
+                "module_paywant-gateway_description": "Przyjmuj tureckie płatności kartą, przelewem i mobilne przez Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Dane API Paywant i opcje płatności."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Dane API Paywant i opcje płatności.",
@@ -177,6 +234,14 @@
             }
         },
         "pt": {
+            "admin": {
+                "menu_paywant-gateway": "Pagamento Paywant",
+                "menu_paywant-gateway_paywant_settings": "Definições Paywant",
+                "module_paywant-gateway_name": "Gateway de pagamento Paywant",
+                "module_paywant-gateway_description": "Receba pagamentos turcos por cartão, transferência e telemóvel através da Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Credenciais da API Paywant e opções de pagamento."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Credenciais da API Paywant e opções de pagamento.",
@@ -192,6 +257,14 @@
             }
         },
         "ru": {
+            "admin": {
+                "menu_paywant-gateway": "Оплата Paywant",
+                "menu_paywant-gateway_paywant_settings": "Настройки Paywant",
+                "module_paywant-gateway_name": "Платёжный шлюз Paywant",
+                "module_paywant-gateway_description": "Принимайте турецкие платежи картой, переводом и через мобильный через Paywant",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Данные API Paywant и способы оплаты."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Данные API Paywant и способы оплаты.",
@@ -207,6 +280,14 @@
             }
         },
         "zh": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant 支付",
+                "menu_paywant-gateway_paywant_settings": "Paywant 设置",
+                "module_paywant-gateway_name": "Paywant 支付网关",
+                "module_paywant-gateway_description": "通过 Paywant 接受土耳其银行卡、转账和移动支付",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API 凭据和支付选项。"
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywant API 凭据和支付选项。",
@@ -222,6 +303,14 @@
             }
         },
         "az": {
+            "admin": {
+                "menu_paywant-gateway": "Paywant Ödəniş",
+                "menu_paywant-gateway_paywant_settings": "Paywant Ayarları",
+                "module_paywant-gateway_name": "Paywant Ödəniş Sistemi",
+                "module_paywant-gateway_description": "Paywant ilə kart, bank köçürməsi və mobil ödənişlər qəbul edin",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywant API məlumatları və ödəniş seçimləri."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywant API məlumatları və ödəniş seçimləri.",
@@ -237,6 +326,14 @@
             }
         },
         "et": {
+            "admin": {
+                "menu_paywant-gateway": "Paywanti makse",
+                "menu_paywant-gateway_paywant_settings": "Paywanti seaded",
+                "module_paywant-gateway_name": "Paywanti makselahendus",
+                "module_paywant-gateway_description": "Võta Paywanti kaudu vastu Türgi kaardi-, pangaülekande- ja mobiilimakseid",
+                "settings_paywant-gateway": "Paywant",
+                "settings_paywant-gateway_description": "Paywanti API andmed ja makseviisid."
+            },
             "paywantGateway": {
                 "adm_title": "Paywant",
                 "adm_subtitle": "Paywanti API andmed ja makseviisid.",
