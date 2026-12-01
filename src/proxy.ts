@@ -351,10 +351,14 @@ async function proxyImpl(request: NextRequest, correlationId: string): Promise<N
         const isAuthApi = pathname.startsWith('/api/auth');
         const isInternalApi = pathname === '/api/v1/modules/status';
         const isMaintenanceApi = pathname === '/api/v1/admin/maintenance';
+        // The theme's stylesheet and its pictures: the maintenance page and
+        // the sign-in page wear the theme too, and without these they would
+        // be drawn unstyled. See `src/core/lib/theme-files.ts`.
+        const isThemeFile = /^\/api\/v1\/themes\/[^/]+\/files\//.test(pathname);
 
         if (
             !isOnMaintenancePage && !isOnAuthPage && !isSetupPath &&
-            !isAuthApi && !isInternalApi && !isMaintenanceApi
+            !isAuthApi && !isInternalApi && !isMaintenanceApi && !isThemeFile
         ) {
             const config = await getMaintenanceConfig();
             if (config.enabled) {

@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "../core/generated/theme-tokens.css";
-@import "../core/generated/theme-styles.css";
 @source "../../src/modules";
 
 @layer base {
