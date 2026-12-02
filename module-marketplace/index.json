@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T15:10:30Z",
+  "updated": "2026-12-02",
+  "updatedAt": "2026-12-02T22:17:59Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -1640,13 +1640,13 @@
           "description": "带提交记录的动态表单构建器"
         }
       },
-      "version": "1.8.0",
+      "version": "1.8.1",
       "coreVersion": "^5.37.0",
       "author": "Blysis",
       "icon": "FileEdit",
       "category": "content",
       "verified": true,
-      "updatedAt": "2026-11-12T16:58:56Z",
+      "updatedAt": "2026-12-02T22:17:59Z",
       "screenshots": [],
       "tags": [
         "content"

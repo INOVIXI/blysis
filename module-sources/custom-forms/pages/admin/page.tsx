@@ -55,6 +55,26 @@ interface FormField {
     max?: number;
     maxLength?: number;
     words?: FieldWords;
+    /**
+     * What React knows the question's card by while it is on this screen.
+     * Never sent: the name cannot do this job, because the name is made from
+     * the label, so a card keyed by it was a new card after every letter
+     * typed into the label and the box lost the cursor each time.
+     */
+    key?: string;
+}
+
+let nextCard = 0;
+
+/** A key for a card that lasts as long as the card does. No secure context needed. */
+function cardKey(): string {
+    nextCard += 1;
+    return `card-${nextCard}`;
+}
+
+/** The question a new form starts with. */
+function firstField(): FormField {
+    return { name: "name", type: "text", label: "Name", required: true, key: cardKey() };
 }
 
 interface Form {
@@ -86,9 +106,7 @@ export default function FormsPage() {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [formWords, setFormWords] = useState<Record<string, LanguageTexts>>({});
-    const [fields, setFields] = useState<FormField[]>([
-        { name: "name", type: "text", label: "Name", required: true },
-    ]);
+    const [fields, setFields] = useState<FormField[]>(() => [firstField()]);
     const [requireSignIn, setRequireSignIn] = useState(false);
     // The box's text, so an empty box is "no limit" rather than zero.
     const [limit, setLimit] = useState("");
@@ -113,7 +131,7 @@ export default function FormsPage() {
             setTitle("");
             setDescription("");
             setFormWords({});
-            setFields([{ name: "name", type: "text", label: "Name", required: true }]);
+            setFields([firstField()]);
             setRequireSignIn(false);
             setLimit("");
             setAllowance(null);
@@ -132,7 +150,7 @@ export default function FormsPage() {
                 setFormWords({ title: stored.title ?? {}, description: stored.description ?? {} });
                 setFields(Array.isArray(f.fields) && f.fields.length > 0
                     ? (f.fields as FormField[]).map((field) => withWords(field, stored))
-                    : [{ name: "name", type: "text", label: "Name", required: true }]);
+                    : [firstField()]);
                 setRequireSignIn(f.requireSignIn === true);
                 setLimit(typeof f.submissionLimit === "number" ? String(f.submissionLimit) : "");
             })
@@ -151,7 +169,7 @@ export default function FormsPage() {
     const addField = () => {
         setFields([...fields, {
             name: uniqueName("field", fields.map((f) => f.name)),
-            type: "text", label: "", required: false,
+            type: "text", label: "", required: false, key: cardKey(),
         }]);
     };
 
@@ -197,6 +215,7 @@ export default function FormsPage() {
             options: source.options ? [...source.options] : undefined,
             words: source.words ? { ...source.words, options: source.words.options ? [...source.words.options] : undefined } : undefined,
             name: uniqueName(source.label || "field", fields.map((f) => f.name)),
+            key: cardKey(),
         };
         setFields([...fields.slice(0, i + 1), copy, ...fields.slice(i + 1)]);
     };
@@ -237,7 +256,7 @@ export default function FormsPage() {
                 body: JSON.stringify({
                     title,
                     description,
-                    fields: fields.map(({ words: _words, ...field }) => field),
+                    fields: fields.map(({ words: _words, key: _key, ...field }) => field),
                     translations: { title: formWords.title ?? {}, description: formWords.description ?? {}, ...wordsOf(fields) },
                     requireSignIn,
                     // A limit only means something with sign-in; the
@@ -379,11 +398,13 @@ export default function FormsPage() {
                                     {fields.map((field, i) => {
                                         const needs = fieldNeeds(field.type);
                                         return (
-                                        // Keyed by the field's own name, not
-                                        // by its index: moving a question up
-                                        // with an index key hands its boxes
-                                        // to whatever took its place.
-                                        <Card key={field.name}>
+                                        // Keyed by the card, not by its
+                                        // index: moving a question up with
+                                        // an index key hands its boxes to
+                                        // whatever took its place. Not by
+                                        // its name either, which changes
+                                        // with every letter of the label.
+                                        <Card key={field.key}>
                                             <CardContent className="p-4 space-y-3">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="text-xs font-medium text-muted-foreground">
@@ -623,6 +644,7 @@ function withWords(field: FormField, stored: Record<string, LanguageTexts>): For
     const key = `field.${field.name}`;
     return {
         ...field,
+        key: cardKey(),
         words: {
             label: stored[`${key}.label`] ?? {},
             help: stored[`${key}.help`] ?? {},
