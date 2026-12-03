@@ -15,8 +15,8 @@ const onPaymentProviders: HookHandlerFor<"payment.providers", "filter"> = async 
         ...providers,
         {
             id: "payower",
-            label: "Payower",
-            description: "Credit and debit cards",
+            label: config.label,
+            description: config.description,
             icon: "CreditCard",
         },
     ];

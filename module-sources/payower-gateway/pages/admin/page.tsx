@@ -22,6 +22,8 @@ export default function PayowerSettingsPage() {
                     ],
                     description: t("adm_modeDesc"),
                 },
+                { key: "payower_label", label: t("adm_label"), placeholder: "Payower", description: t("adm_labelDesc") },
+                { key: "payower_description", label: t("adm_description"), placeholder: "", description: t("adm_descriptionDesc") },
                 { key: "payower_statement_suffix", label: t("adm_statementSuffix"), placeholder: "", description: t("adm_statementSuffixDesc") },
             ]}
         />

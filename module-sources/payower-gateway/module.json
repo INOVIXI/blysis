@@ -2,7 +2,7 @@
     "id": "payower-gateway",
     "name": "Payower Payment Gateway",
     "description": "Take card payments through Payower, on a card page of your own site",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "coreVersion": "^5.0.0",
     "secretSettings": [
         "payower_secret_key",
@@ -129,7 +129,11 @@
                 "adm_mode": "Mode",
                 "adm_modeDesc": "Live takes real money. Test is for a sandbox key (pw_sk_sandbox_) or a Payower sandbox account: no money moves, and test payments mark orders as paid. Keep Live on a site that sells. In Test, only an administrator sees Payower at the checkout.",
                 "adm_modeLive": "Live",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Name at the checkout",
+                "adm_labelDesc": "What a buyer reads in the list of payment methods. Empty shows Payower.",
+                "adm_description": "Text under the name",
+                "adm_descriptionDesc": "A short line under the name, such as the cards you take or the fee. Empty shows a standard line."
             },
             "pageTitles": {
                 "payowerPay": "Payment"
@@ -171,7 +175,11 @@
                 "adm_mode": "Mod",
                 "adm_modeDesc": "Canlı gerçek para alır. Test, sandbox anahtarı (pw_sk_sandbox_) ya da Payower sandbox hesabı içindir: para hareketi olmaz ve test ödemeleri siparişleri ödenmiş sayar. Satış yapan sitede Canlı kalsın. Test modunda Payower'ı ödeme adımında yalnızca yöneticiler görür.",
                 "adm_modeLive": "Canlı",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Ödeme adımındaki ad",
+                "adm_labelDesc": "Alıcının ödeme yöntemleri listesinde okuduğu ad. Boş bırakılırsa Payower yazar.",
+                "adm_description": "Adın altındaki metin",
+                "adm_descriptionDesc": "Adın altında kısa bir satır; örneğin kabul edilen kartlar ya da komisyon. Boş bırakılırsa standart satır yazar."
             },
             "pageTitles": {
                 "payowerPay": "Ödeme"
@@ -213,7 +221,11 @@
                 "adm_mode": "Modus",
                 "adm_modeDesc": "Live nimmt echtes Geld an. Test ist für einen Sandbox-Schlüssel (pw_sk_sandbox_) oder ein Payower-Sandbox-Konto: Es fließt kein Geld, und Testzahlungen markieren Bestellungen als bezahlt. Lassen Sie eine verkaufende Website auf Live. Im Testmodus sieht nur ein Administrator Payower an der Kasse.",
                 "adm_modeLive": "Live",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Name an der Kasse",
+                "adm_labelDesc": "Was ein Käufer in der Liste der Zahlungsarten liest. Leer zeigt Payower.",
+                "adm_description": "Text unter dem Namen",
+                "adm_descriptionDesc": "Eine kurze Zeile unter dem Namen, zum Beispiel die akzeptierten Karten oder die Gebühr. Leer zeigt eine Standardzeile."
             },
             "pageTitles": {
                 "payowerPay": "Zahlung"
@@ -255,7 +267,11 @@
                 "adm_mode": "Modo",
                 "adm_modeDesc": "Real cobra dinero de verdad. Prueba es para una clave de sandbox (pw_sk_sandbox_) o una cuenta sandbox de Payower: no se mueve dinero y los pagos de prueba marcan los pedidos como pagados. Deja Real en un sitio que vende. En Prueba, solo un administrador ve Payower en el pago.",
                 "adm_modeLive": "Real",
-                "adm_modeTest": "Prueba"
+                "adm_modeTest": "Prueba",
+                "adm_label": "Nombre en el pago",
+                "adm_labelDesc": "Lo que el comprador lee en la lista de métodos de pago. Vacío muestra Payower.",
+                "adm_description": "Texto bajo el nombre",
+                "adm_descriptionDesc": "Una línea corta bajo el nombre, como las tarjetas aceptadas o la comisión. Vacío muestra una línea estándar."
             },
             "pageTitles": {
                 "payowerPay": "Pago"
@@ -297,7 +313,11 @@
                 "adm_mode": "Mode",
                 "adm_modeDesc": "Réel encaisse de l'argent véritable. Test sert à une clé sandbox (pw_sk_sandbox_) ou à un compte sandbox Payower : aucun argent ne circule et les paiements de test marquent les commandes comme payées. Laissez Réel sur un site qui vend. En mode Test, seul un administrateur voit Payower au paiement.",
                 "adm_modeLive": "Réel",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Nom au paiement",
+                "adm_labelDesc": "Ce que l'acheteur lit dans la liste des moyens de paiement. Vide affiche Payower.",
+                "adm_description": "Texte sous le nom",
+                "adm_descriptionDesc": "Une courte ligne sous le nom, par exemple les cartes acceptées ou les frais. Vide affiche une ligne standard."
             },
             "pageTitles": {
                 "payowerPay": "Paiement"
@@ -339,7 +359,11 @@
                 "adm_mode": "Modalità",
                 "adm_modeDesc": "Reale incassa denaro vero. Test serve per una chiave sandbox (pw_sk_sandbox_) o un account sandbox Payower: non si muove denaro e i pagamenti di prova segnano gli ordini come pagati. Lascia Reale su un sito che vende. In Test, solo un amministratore vede Payower al pagamento.",
                 "adm_modeLive": "Reale",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Nome al pagamento",
+                "adm_labelDesc": "Ciò che l'acquirente legge nell'elenco dei metodi di pagamento. Vuoto mostra Payower.",
+                "adm_description": "Testo sotto il nome",
+                "adm_descriptionDesc": "Una riga breve sotto il nome, per esempio le carte accettate o la commissione. Vuoto mostra una riga standard."
             },
             "pageTitles": {
                 "payowerPay": "Pagamento"
@@ -381,7 +405,11 @@
                 "adm_mode": "Tryb",
                 "adm_modeDesc": "Produkcyjny pobiera prawdziwe pieniądze. Testowy służy do klucza sandbox (pw_sk_sandbox_) lub konta sandbox Payower: pieniądze nie są przenoszone, a płatności testowe oznaczają zamówienia jako opłacone. W serwisie, który sprzedaje, zostaw Produkcyjny. W trybie Testowym tylko administrator widzi Payower przy płatności.",
                 "adm_modeLive": "Produkcyjny",
-                "adm_modeTest": "Testowy"
+                "adm_modeTest": "Testowy",
+                "adm_label": "Nazwa przy płatności",
+                "adm_labelDesc": "To, co kupujący czyta na liście metod płatności. Puste pole pokazuje Payower.",
+                "adm_description": "Tekst pod nazwą",
+                "adm_descriptionDesc": "Krótki wiersz pod nazwą, na przykład akceptowane karty lub prowizja. Puste pole pokazuje wiersz standardowy."
             },
             "pageTitles": {
                 "payowerPay": "Płatność"
@@ -423,7 +451,11 @@
                 "adm_mode": "Modo",
                 "adm_modeDesc": "Real cobra dinheiro verdadeiro. Teste serve para uma chave sandbox (pw_sk_sandbox_) ou uma conta sandbox da Payower: não há movimento de dinheiro e os pagamentos de teste marcam as encomendas como pagas. Mantenha Real num site que vende. Em Teste, só um administrador vê a Payower no pagamento.",
                 "adm_modeLive": "Real",
-                "adm_modeTest": "Teste"
+                "adm_modeTest": "Teste",
+                "adm_label": "Nome no pagamento",
+                "adm_labelDesc": "O que o comprador lê na lista de métodos de pagamento. Vazio mostra Payower.",
+                "adm_description": "Texto sob o nome",
+                "adm_descriptionDesc": "Uma linha curta sob o nome, como os cartões aceites ou a comissão. Vazio mostra uma linha padrão."
             },
             "pageTitles": {
                 "payowerPay": "Pagamento"
@@ -465,7 +497,11 @@
                 "adm_mode": "Режим",
                 "adm_modeDesc": "Боевой принимает настоящие деньги. Тестовый нужен для ключа песочницы (pw_sk_sandbox_) или аккаунта песочницы Payower: деньги не перемещаются, а тестовые платежи отмечают заказы оплаченными. На продающем сайте оставьте Боевой. В тестовом режиме Payower при оплате видит только администратор.",
                 "adm_modeLive": "Боевой",
-                "adm_modeTest": "Тестовый"
+                "adm_modeTest": "Тестовый",
+                "adm_label": "Название при оплате",
+                "adm_labelDesc": "Что покупатель читает в списке способов оплаты. Пустое поле показывает Payower.",
+                "adm_description": "Текст под названием",
+                "adm_descriptionDesc": "Короткая строка под названием, например принимаемые карты или комиссия. Пустое поле показывает стандартную строку."
             },
             "pageTitles": {
                 "payowerPay": "Оплата"
@@ -507,7 +543,11 @@
                 "adm_mode": "模式",
                 "adm_modeDesc": "正式模式收取真实款项。测试模式用于沙盒密钥（pw_sk_sandbox_）或 Payower 沙盒账户：不会产生资金流动，测试付款会把订单标记为已支付。正在销售的网站请保持正式模式。 测试模式下，只有管理员能在结账时看到 Payower。",
                 "adm_modeLive": "正式",
-                "adm_modeTest": "测试"
+                "adm_modeTest": "测试",
+                "adm_label": "结账时的名称",
+                "adm_labelDesc": "买家在付款方式列表中看到的名称。留空则显示 Payower。",
+                "adm_description": "名称下方的文字",
+                "adm_descriptionDesc": "名称下方的一行短文字，例如接受的银行卡或手续费。留空则显示标准文字。"
             },
             "pageTitles": {
                 "payowerPay": "付款"
@@ -549,7 +589,11 @@
                 "adm_mode": "Rejim",
                 "adm_modeDesc": "Canlı real pul alır. Test sandbox açarı (pw_sk_sandbox_) və ya Payower sandbox hesabı üçündür: pul hərəkəti olmur və test ödənişləri sifarişləri ödənilmiş sayır. Satış edən saytda Canlı qalsın. Test rejimində Payower-i ödəniş addımında yalnız administratorlar görür.",
                 "adm_modeLive": "Canlı",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Ödəniş addımındakı ad",
+                "adm_labelDesc": "Alıcının ödəniş üsulları siyahısında oxuduğu ad. Boş qalsa Payower yazılır.",
+                "adm_description": "Adın altındakı mətn",
+                "adm_descriptionDesc": "Adın altında qısa sətir; məsələn qəbul edilən kartlar və ya komissiya. Boş qalsa standart sətir yazılır."
             },
             "pageTitles": {
                 "payowerPay": "Ödəniş"
@@ -591,7 +635,11 @@
                 "adm_mode": "Režiim",
                 "adm_modeDesc": "Päris võtab vastu päris raha. Test on liivakasti võtme (pw_sk_sandbox_) või Payoweri liivakastikonto jaoks: raha ei liigu ja testmaksed märgivad tellimused makstuks. Müüval saidil jäta Päris. Testrežiimis näeb Payowerit kassas ainult administraator.",
                 "adm_modeLive": "Päris",
-                "adm_modeTest": "Test"
+                "adm_modeTest": "Test",
+                "adm_label": "Nimi kassas",
+                "adm_labelDesc": "Mida ostja makseviiside loendis loeb. Tühi näitab Payowerit.",
+                "adm_description": "Tekst nime all",
+                "adm_descriptionDesc": "Lühike rida nime all, näiteks vastuvõetavad kaardid või tasu. Tühi näitab standardrida."
             },
             "pageTitles": {
                 "payowerPay": "Makse"

@@ -91,6 +91,14 @@ describe("a checkout that picks Payower", () => {
         expect((await onPaymentProviders([], { currency: "TRY" } as never, undefined as never)).map((p) => p.id)).toEqual(["payower"]);
     });
 
+    it("is listed under the name the operator gave it, and as Payower when they gave none", async () => {
+        const listed = async () => (await onPaymentProviders([], { currency: "TRY" } as never, undefined as never))[0];
+        expect(await listed()).toMatchObject({ id: "payower", label: "Payower", description: "Credit and debit cards" });
+
+        Object.assign(settings, { payower_label: "Kredi ve banka kartı", payower_description: "Komisyon %5 + 0,30 USD" });
+        expect(await listed()).toMatchObject({ id: "payower", label: "Kredi ve banka kartı", description: "Komisyon %5 + 0,30 USD" });
+    });
+
     it("opens an intent for the order's amount and sends the buyer to this site's card page", async () => {
         payower.mockResolvedValueOnce(answer(200, intent));
         const result = await open();

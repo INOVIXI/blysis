@@ -32,12 +32,16 @@ export interface PayowerConfig {
     sandbox: boolean;
     /** Added to the account's name on the buyer's card statement, or empty. */
     statementSuffix: string;
+    /** What the checkout calls this method; the operator's words, or Payower. */
+    label: string;
+    /** The line under that name. */
+    description: string;
 }
 
 export async function getPayowerConfig(): Promise<PayowerConfig | null> {
     // Through the SDK: both are encrypted at rest and a raw read would hand
     // Payower ciphertext.
-    const map = await readSettingStrings(["payower_secret_key", "payower_webhook_secret", "payower_mode", "payower_statement_suffix"]);
+    const map = await readSettingStrings(["payower_secret_key", "payower_webhook_secret", "payower_mode", "payower_statement_suffix", "payower_label", "payower_description"]);
     const secretKey = (map.payower_secret_key ?? process.env.PAYOWER_SECRET_KEY ?? "").trim();
     const webhookSecret = (map.payower_webhook_secret ?? process.env.PAYOWER_WEBHOOK_SECRET ?? "").trim();
     // Without the webhook secret a payment could start and never settle.
@@ -52,6 +56,10 @@ export async function getPayowerConfig(): Promise<PayowerConfig | null> {
         test,
         sandbox,
         statementSuffix: statementSuffix(map.payower_statement_suffix ?? ""),
+        // A buyer may not know the processor by name; the operator may name
+        // the method by what it takes instead.
+        label: (map.payower_label ?? "").slice(0, 60) || "Payower",
+        description: (map.payower_description ?? "").slice(0, 160) || "Credit and debit cards",
     };
 }
 
