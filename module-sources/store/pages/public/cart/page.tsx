@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { writeError, errorMessage } from "@/core/sdk";
 import { isPlayerName } from "../../../lib/player-name";
 import { checkoutSummary, type ProcessorFee } from "../../../lib/pricing";
+import { shortOfMinimum } from "../../../lib/payment-fee";
 import { taxLineText } from "../../../lib/tax";
 
 interface CartItem {
@@ -49,6 +50,8 @@ interface PaymentProvider {
     fee?: ProcessorFee | null;
     /** Set when the checkout would refuse this method right now. */
     unavailable?: string;
+    /** The smallest order this method takes, in the shop's currency, or none. */
+    minimum?: number | null;
 }
 
 /** The tax a sale would carry, as `/store/payment-providers` answers it. */
@@ -383,6 +386,10 @@ export default function CartPage() {
         fee: chosenFee,
     });
     const orderTotal = summary.total;
+    // Against the order before the method's fee, as the checkout compares it.
+    const tooSmallFor = (provider: PaymentProvider) => shortOfMinimum(provider, orderTotal) !== null;
+    const picked = providers.find(p => p.id === paymentMethod);
+    const pickedTooSmall = paymentMethod !== "credits" && picked !== undefined && tooSmallFor(picked);
     const paymentFee = summary.surcharge;
 
     const waiting = loading ? (
@@ -674,7 +681,7 @@ export default function CartPage() {
                                                 key={provider.id}
                                                 type="button"
                                                 onClick={() => setPaymentMethod(provider.id)}
-                                                disabled={Boolean(provider.unavailable)}
+                                                disabled={Boolean(provider.unavailable) || tooSmallFor(provider)}
                                                 className={`flex items-center gap-3 p-3 rounded-lg border transition-colors text-left disabled:opacity-60 ${
                                                     paymentMethod === provider.id
                                                         ? "border-primary bg-primary/5 ring-1 ring-primary"
@@ -695,6 +702,11 @@ export default function CartPage() {
                                                     {provider.unavailable && (
                                                         <p className="text-xs text-destructive">{t('paymentMethodUnavailable')}</p>
                                                     )}
+                                                    {provider.minimum ? (
+                                                        <p className={`text-xs ${tooSmallFor(provider) ? "text-destructive" : "text-muted-foreground"}`}>
+                                                            {t('paymentMethodMinimum', { amount: formatPrice(provider.minimum) })}
+                                                        </p>
+                                                    ) : null}
                                                 </div>
                                                 <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                                                     paymentMethod === provider.id ? "border-primary" : "border-muted-foreground"
@@ -749,7 +761,7 @@ export default function CartPage() {
                                     className="w-full"
                                     size="lg"
                                     onClick={handleCheckout}
-                                    disabled={checkingOut || !playerName.trim() || !paymentMethod}
+                                    disabled={checkingOut || !playerName.trim() || !paymentMethod || pickedTooSmall}
                                 >
                                     {checkingOut ? (
                                         <><Loader2 className="w-4 h-4 animate-spin" /> {t('processing')}</>

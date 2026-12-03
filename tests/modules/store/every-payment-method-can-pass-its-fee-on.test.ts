@@ -114,8 +114,8 @@ describe("the stored table", () => {
             broken: "nonsense",
             iyzico: { passOn: true, percent: "2.5", fixed: null },
         });
-        expect(table.paypal).toEqual({ passOn: true, percent: 3.49, fixed: 0.49, fixedCurrency: "USD" });
-        expect(table.iyzico).toEqual({ passOn: true, percent: 2.5, fixed: 0, fixedCurrency: null });
+        expect(table.paypal).toEqual({ passOn: true, percent: 3.49, fixed: 0.49, fixedCurrency: "USD", minimum: 0 });
+        expect(table.iyzico).toEqual({ passOn: true, percent: 2.5, fixed: 0, fixedCurrency: null, minimum: 0 });
         expect(table.broken).toBeUndefined();
     });
 
