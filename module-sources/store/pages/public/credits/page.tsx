@@ -26,6 +26,7 @@ import { dateLocaleTag, errorMessage } from "@/core/sdk";
 import type { BonusCampaign } from "../../../lib/credit-bonus";
 import { creditsFor, quoteTopUp, type TopUpRefusal } from "../../../lib/credit-top-up-quote";
 import { grossUpForFee, type ProcessorFee } from "../../../lib/pricing";
+import { shortOfMinimum } from "../../../lib/payment-fee";
 import { useCreditOptions } from "../../../lib/use-store-price";
 import { CampaignBanner } from "./CampaignBanner";
 import { PackageCards, type CreditPackageOffer } from "./PackageCards";
@@ -39,6 +40,8 @@ interface PaymentProvider {
     description?: string;
     fee?: ProcessorFee | null;
     unavailable?: string;
+    /** The smallest top-up this method takes, in the shop's currency, or none. */
+    minimum?: number | null;
 }
 
 export default function LoadCreditsPage() {
@@ -125,6 +128,8 @@ export default function LoadCreditsPage() {
         : null;
     const fee = (providers ?? []).find((p) => p.id === provider)?.fee ?? null;
     const charge = quote && fee ? grossUpForFee(quote.paid, fee) : null;
+    const pickedMethod = (providers ?? []).find((p) => p.id === provider);
+    const belowMethodMinimum = quote !== null && pickedMethod !== undefined && shortOfMinimum(pickedMethod, quote.paid) !== null;
     const numberTag = dateLocaleTag(locale);
     const count = (n: number) => n.toLocaleString(numberTag);
 
@@ -272,9 +277,12 @@ export default function LoadCreditsPage() {
                                             checked={provider === method.id}
                                             onChange={() => setProvider(method.id)}
                                             label={method.label}
-                                            description={method.fee
-                                                ? t("paymentFeeTerms", { percent: method.fee.percent, fixed: money(method.fee.fixed) })
-                                                : method.description}
+                                            description={[
+                                                method.fee
+                                                    ? t("paymentFeeTerms", { percent: method.fee.percent, fixed: money(method.fee.fixed) })
+                                                    : method.description,
+                                                method.minimum ? t("paymentMethodMinimum", { amount: money(method.minimum) }) : null,
+                                            ].filter(Boolean).join(" · ") || undefined}
                                         />
                                     ))}
                                 </fieldset>
@@ -285,7 +293,7 @@ export default function LoadCreditsPage() {
 
                             <Button
                                 className="w-full"
-                                disabled={!quote || quote.refusal !== null || quote.credits <= 0 || noMethods || buying !== null}
+                                disabled={!quote || quote.refusal !== null || quote.credits <= 0 || noMethods || belowMethodMinimum || buying !== null}
                                 onClick={() => quote && buy({ amount: quote.credits }, "typed")}
                             >
                                 {buying === "typed" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}

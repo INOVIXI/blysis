@@ -13,7 +13,7 @@ import { z } from "zod";
 import { startPaymentSession, isPaymentProviderAvailable, listPaymentProviders } from "../../../lib/payments";
 import { resolveCurrency } from "../../../lib/currency";
 import { buyableNow, packageSnapshot } from "../../../lib/credit-packages";
-import { paymentFeeFor } from "../../../lib/payment-fee-server";
+import { minimumNotReached, paymentFeeFor } from "../../../lib/payment-fee-server";
 import { grossUpForFee } from "../../../lib/pricing";
 import { bestBonus } from "../../../lib/credit-bonus";
 import { runningBonusCampaigns } from "../../../lib/credit-bonus-server";
@@ -138,6 +138,14 @@ export async function POST(request: NextRequest) {
                     code: "payment_not_configured",
                 },
                 { status: 503 },
+            );
+        }
+
+        const minimum = await minimumNotReached(method.id, totalAmount);
+        if (minimum !== null) {
+            return NextResponse.json(
+                { error: "That payment method takes larger payments only.", code: "payment_below_minimum", minimum },
+                { status: 400 },
             );
         }
 

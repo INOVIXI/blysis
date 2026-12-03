@@ -13,7 +13,7 @@ import { availabilityFor, pastTheLimit, rulesOf, type ProductRow } from "../../l
 import { customerUses, pastCouponLimit } from "../../lib/coupon-limit";
 import { convertedCharge, resolveCurrency } from "../../lib/currency";
 import { startPaymentSession, listPaymentProviders } from "../../lib/payments";
-import { paymentFeeFor } from "../../lib/payment-fee-server";
+import { minimumNotReached, paymentFeeFor } from "../../lib/payment-fee-server";
 import { announceOrderCreated, announceOrderCompleted } from "../../lib/order-events";
 import { chestFieldsFor, recordedVariables } from "../../lib/chest";
 import { billingRefusal, normaliseBilling, type BillingDetails } from "../../lib/billing";
@@ -689,6 +689,17 @@ export async function POST(request: NextRequest) {
                     code: "payment_not_configured",
                 },
                 { status: 503 },
+            );
+        }
+
+        // A method the operator gave a minimum does not take a smaller order.
+        // Like the refusals below, the order keeps its PENDING row and
+        // nothing is granted; the cart says the same before this is reached.
+        const minimum = await minimumNotReached(chosen.id, total);
+        if (minimum !== null) {
+            return NextResponse.json(
+                { error: "That payment method takes larger payments only.", code: "payment_below_minimum", minimum },
+                { status: 400 },
             );
         }
 

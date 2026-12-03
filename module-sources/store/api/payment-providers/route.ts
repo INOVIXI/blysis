@@ -71,7 +71,10 @@ export async function GET(request: NextRequest) {
     const providers = await Promise.all(
         listed.map(async (provider) => {
             const fee = await paymentFeeFor(provider, currency, fees);
-            return fee.ok ? { ...provider, fee: fee.fee } : { ...provider, fee: null, unavailable: fee.code };
+            // The smallest payment the method takes, so the page can say so
+            // before the buyer presses anything; the checkout refuses it too.
+            const minimum = fees[provider.id]?.minimum || null;
+            return fee.ok ? { ...provider, fee: fee.fee, minimum } : { ...provider, fee: null, minimum, unavailable: fee.code };
         }),
     );
 
