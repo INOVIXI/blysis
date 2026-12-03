@@ -1,0 +1,39 @@
+// Payower Gateway Module - Database Models
+// These models are merged into prisma/schema.prisma by merge-schemas.ts
+
+// A payment Payower has been asked to take.
+//
+// Payower's webhook names a payment only by its own intent id, and carries
+// nothing this site gave it. `intentId` is that id, so the webhook finds the
+// store's reference here. The row's own id is the address of the page where
+// the buyer types a card, so it must stay a value nobody can guess.
+
+model PayowerPayment {
+  id              String   @id @default(cuid())
+  /// The store's reference: an order id, or a top-up id.
+  reference       String
+  kind            String   @default("order")
+  /// The member who started the checkout. Only they may open the card page.
+  userId          String?
+  amount          Decimal  @db.Decimal(12, 2)
+  currency        String
+  /// PENDING, then SETTLED once Payower reports the money.
+  status          String   @default("PENDING")
+  intentId        String?  @unique
+  /// What the card form needs. None of the three is a secret key.
+  clientSecret    String?
+  publishableKey  String?
+  stripeAccountId String?
+  /// The operator's "Powered by Payower" switch, as Payower reported it.
+  badge           Boolean  @default(false)
+  /// Opened while the site was in test mode: no money moves.
+  test            Boolean  @default(false)
+  /// Opened with a sandbox key, which is tried with a named test card.
+  sandbox         Boolean  @default(false)
+  successUrl      String
+  cancelUrl       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([reference])
+}

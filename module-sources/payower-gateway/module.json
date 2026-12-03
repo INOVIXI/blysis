@@ -1,0 +1,610 @@
+{
+    "id": "payower-gateway",
+    "name": "Payower Payment Gateway",
+    "description": "Take card payments through Payower, on a card page of your own site",
+    "version": "1.0.0",
+    "coreVersion": "^5.0.0",
+    "secretSettings": [
+        "payower_secret_key",
+        "payower_webhook_secret"
+    ],
+    "category": "commerce",
+    "author": "MrMirhan",
+    "icon": "CreditCard",
+    "dependencies": [
+        "store@^2.0.0"
+    ],
+    "csp": {
+        "script-src": [
+            "https://js.stripe.com"
+        ],
+        "frame-src": [
+            "https://js.stripe.com",
+            "https://hooks.stripe.com"
+        ]
+    },
+    "settingsCards": [
+        {
+            "title": "Payower",
+            "description": "Payower keys and webhook.",
+            "href": "/settings/payower",
+            "icon": "CreditCard",
+            "color": "text-indigo-500"
+        }
+    ],
+    "menu": [
+        {
+            "label": "Payower Settings",
+            "path": "/settings/payower",
+            "icon": "CreditCard",
+            "group": "commerce",
+            "section": "payments",
+            "permission": "payower-gateway.manage"
+        }
+    ],
+    "adminRoutes": [
+        {
+            "path": "/settings/payower",
+            "component": "pages/admin/page.tsx",
+            "permission": "payower-gateway.manage"
+        }
+    ],
+    "routes": [
+        {
+            "path": "/payower/pay",
+            "component": "pages/public/pay/page.tsx",
+            "noindex": true,
+            "titleKey": "pageTitles.payowerPay",
+            "descriptionKey": "pageDescriptions.payowerPay"
+        }
+    ],
+    "api": [
+        {
+            "path": "/payower/webhook",
+            "providerCallback": true,
+            "handler": "api/webhook/route.ts",
+            "method": "POST",
+            "description": "Payower webhook. Verifies the signature and reports the payment or the refund through the payment contract once."
+        },
+        {
+            "path": "/payower/payment/[id]",
+            "handler": "api/payment/[id]/route.ts",
+            "openTo": "public",
+            "description": "What the card page needs for one payment, by its unguessable id; POST tries a sandbox payment with a named test card."
+        }
+    ],
+    "hooksEmitted": [
+        {
+            "hook": "payment.settled",
+            "type": "filter"
+        },
+        {
+            "hook": "payment.refunded",
+            "type": "filter"
+        }
+    ],
+    "hookListeners": [
+        {
+            "hook": "payment.providers",
+            "type": "filter",
+            "handler": "hooks/on-payment-providers.ts"
+        },
+        {
+            "hook": "payment.session",
+            "type": "filter",
+            "handler": "hooks/on-payment-session.ts"
+        }
+    ],
+    "translations": {
+        "en": {
+            "admin": {
+                "menu_payower-gateway": "Payower Gateway",
+                "menu_payower-gateway_payower_settings": "Payower Settings",
+                "module_payower-gateway_name": "Payower Payment Gateway",
+                "module_payower-gateway_description": "Take card payments through Payower, on a card page of your own site",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payower keys and webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payower keys and webhook.",
+                "adm_secretKey": "Secret key",
+                "adm_secretKeyDesc": "From Payower, under Developers > API Keys. Starts with pw_sk_live_. A sandbox key (pw_sk_sandbox_) moves no money.",
+                "adm_webhookSecret": "Webhook signing secret",
+                "adm_webhookSecretDesc": "Add an endpoint under Developers > Webhooks that points at /api/v1/payower/webhook on this site and subscribes to payment_intent.succeeded, refund.created and refund.updated. Payower shows the secret once.",
+                "adm_statementSuffix": "Card statement suffix",
+                "adm_statementSuffixDesc": "Optional. Up to 22 letters, digits and spaces, added to your account name on the buyer's card statement. Use it to tell this site apart when one Payower account serves more than one.",
+                "perm_manage": "Manage Payower settings",
+                "pay_title": "Pay by card",
+                "pay_button": "Pay {amount}",
+                "pay_cancel": "Cancel and go back",
+                "pay_missing": "This payment was not found. Go back to the checkout and start again.",
+                "pay_refused": "The payment did not go through. Try again or use another card.",
+                "pay_sandboxNote": "Test mode. No money moves and no real card is charged.",
+                "pay_sandboxCard": "Test card",
+                "pay_sandboxSuccess": "A card that is accepted",
+                "pay_sandboxDeclined": "A card that is declined",
+                "pay_sandboxInsufficient": "A card with insufficient funds",
+                "pay_badge": "Powered by Payower",
+                "adm_mode": "Mode",
+                "adm_modeDesc": "Live takes real money. Test is for a sandbox key (pw_sk_sandbox_) or a Payower sandbox account: no money moves, and test payments mark orders as paid. Keep Live on a site that sells.",
+                "adm_modeLive": "Live",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Payment"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Pay for your order by card."
+            }
+        },
+        "tr": {
+            "admin": {
+                "menu_payower-gateway": "Payower Ödeme",
+                "menu_payower-gateway_payower_settings": "Payower Ayarları",
+                "module_payower-gateway_name": "Payower Ödeme Altyapısı",
+                "module_payower-gateway_description": "Payower üzerinden, kendi sitenizdeki kart sayfasında kart ödemesi alın",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payower anahtarları ve webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payower anahtarları ve webhook.",
+                "adm_secretKey": "Gizli anahtar",
+                "adm_secretKeyDesc": "Payower'da Developers > API Keys altında. pw_sk_live_ ile başlar. Sandbox anahtarı (pw_sk_sandbox_) para hareketi yapmaz.",
+                "adm_webhookSecret": "Webhook imza anahtarı",
+                "adm_webhookSecretDesc": "Developers > Webhooks altında bu sitenin /api/v1/payower/webhook adresine giden bir uç ekleyin; payment_intent.succeeded, refund.created ve refund.updated olaylarını seçin. Payower anahtarı bir kez gösterir.",
+                "adm_statementSuffix": "Kart ekstresi eki",
+                "adm_statementSuffixDesc": "İsteğe bağlı. En çok 22 harf, rakam ve boşluk; alıcının kart ekstresinde hesap adınıza eklenir. Tek Payower hesabı birden fazla siteye hizmet ediyorsa bu siteyi ayırt etmek için kullanın.",
+                "perm_manage": "Payower ayarlarını yönet",
+                "pay_title": "Kartla öde",
+                "pay_button": "{amount} öde",
+                "pay_cancel": "Vazgeç ve geri dön",
+                "pay_missing": "Bu ödeme bulunamadı. Ödeme adımına dönüp yeniden başlayın.",
+                "pay_refused": "Ödeme gerçekleşmedi. Yeniden deneyin ya da başka bir kart kullanın.",
+                "pay_sandboxNote": "Test modu. Para hareketi olmaz ve gerçek karttan çekim yapılmaz.",
+                "pay_sandboxCard": "Test kartı",
+                "pay_sandboxSuccess": "Kabul edilen kart",
+                "pay_sandboxDeclined": "Reddedilen kart",
+                "pay_sandboxInsufficient": "Bakiyesi yetersiz kart",
+                "pay_badge": "Payower altyapısıyla",
+                "adm_mode": "Mod",
+                "adm_modeDesc": "Canlı gerçek para alır. Test, sandbox anahtarı (pw_sk_sandbox_) ya da Payower sandbox hesabı içindir: para hareketi olmaz ve test ödemeleri siparişleri ödenmiş sayar. Satış yapan sitede Canlı kalsın.",
+                "adm_modeLive": "Canlı",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Ödeme"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Siparişinizi kartla ödeyin."
+            }
+        },
+        "de": {
+            "admin": {
+                "menu_payower-gateway": "Payower-Zahlung",
+                "menu_payower-gateway_payower_settings": "Payower-Einstellungen",
+                "module_payower-gateway_name": "Payower-Zahlungsanbieter",
+                "module_payower-gateway_description": "Kartenzahlungen über Payower annehmen, auf einer Kartenseite Ihrer eigenen Website",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payower-Schlüssel und Webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payower-Schlüssel und Webhook.",
+                "adm_secretKey": "Geheimer Schlüssel",
+                "adm_secretKeyDesc": "Bei Payower unter Developers > API Keys. Beginnt mit pw_sk_live_. Ein Sandbox-Schlüssel (pw_sk_sandbox_) bewegt kein Geld.",
+                "adm_webhookSecret": "Webhook-Signaturschlüssel",
+                "adm_webhookSecretDesc": "Legen Sie unter Developers > Webhooks einen Endpunkt an, der auf /api/v1/payower/webhook dieser Website zeigt und payment_intent.succeeded, refund.created und refund.updated abonniert. Payower zeigt den Schlüssel nur einmal.",
+                "adm_statementSuffix": "Zusatz auf der Kartenabrechnung",
+                "adm_statementSuffixDesc": "Optional. Bis zu 22 Buchstaben, Ziffern und Leerzeichen, die auf der Kartenabrechnung des Käufers an Ihren Kontonamen angehängt werden. So lässt sich diese Website unterscheiden, wenn ein Payower-Konto mehrere bedient.",
+                "perm_manage": "Payower-Einstellungen verwalten",
+                "pay_title": "Mit Karte zahlen",
+                "pay_button": "{amount} zahlen",
+                "pay_cancel": "Abbrechen und zurück",
+                "pay_missing": "Diese Zahlung wurde nicht gefunden. Gehen Sie zur Kasse zurück und beginnen Sie erneut.",
+                "pay_refused": "Die Zahlung ist nicht durchgegangen. Versuchen Sie es erneut oder nutzen Sie eine andere Karte.",
+                "pay_sandboxNote": "Testmodus. Es fließt kein Geld und keine echte Karte wird belastet.",
+                "pay_sandboxCard": "Testkarte",
+                "pay_sandboxSuccess": "Eine Karte, die akzeptiert wird",
+                "pay_sandboxDeclined": "Eine Karte, die abgelehnt wird",
+                "pay_sandboxInsufficient": "Eine Karte ohne ausreichende Deckung",
+                "pay_badge": "Bereitgestellt von Payower",
+                "adm_mode": "Modus",
+                "adm_modeDesc": "Live nimmt echtes Geld an. Test ist für einen Sandbox-Schlüssel (pw_sk_sandbox_) oder ein Payower-Sandbox-Konto: Es fließt kein Geld, und Testzahlungen markieren Bestellungen als bezahlt. Lassen Sie eine verkaufende Website auf Live.",
+                "adm_modeLive": "Live",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Zahlung"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Bezahlen Sie Ihre Bestellung mit Karte."
+            }
+        },
+        "es": {
+            "admin": {
+                "menu_payower-gateway": "Pago Payower",
+                "menu_payower-gateway_payower_settings": "Ajustes de Payower",
+                "module_payower-gateway_name": "Pasarela de pago Payower",
+                "module_payower-gateway_description": "Acepta pagos con tarjeta a través de Payower, en una página de tarjeta de tu propio sitio",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Claves de Payower y webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Claves de Payower y webhook.",
+                "adm_secretKey": "Clave secreta",
+                "adm_secretKeyDesc": "En Payower, en Developers > API Keys. Empieza por pw_sk_live_. Una clave de sandbox (pw_sk_sandbox_) no mueve dinero.",
+                "adm_webhookSecret": "Secreto de firma del webhook",
+                "adm_webhookSecretDesc": "Añade en Developers > Webhooks un endpoint que apunte a /api/v1/payower/webhook de este sitio y se suscriba a payment_intent.succeeded, refund.created y refund.updated. Payower muestra el secreto una sola vez.",
+                "adm_statementSuffix": "Sufijo en el extracto de la tarjeta",
+                "adm_statementSuffixDesc": "Opcional. Hasta 22 letras, cifras y espacios, añadidos al nombre de tu cuenta en el extracto de la tarjeta del comprador. Úsalo para distinguir este sitio cuando una cuenta de Payower atiende a más de uno.",
+                "perm_manage": "Gestionar ajustes de Payower",
+                "pay_title": "Pagar con tarjeta",
+                "pay_button": "Pagar {amount}",
+                "pay_cancel": "Cancelar y volver",
+                "pay_missing": "No se encontró este pago. Vuelve al pago del pedido y empieza de nuevo.",
+                "pay_refused": "El pago no se completó. Inténtalo de nuevo o usa otra tarjeta.",
+                "pay_sandboxNote": "Modo de prueba. No se mueve dinero ni se cobra a una tarjeta real.",
+                "pay_sandboxCard": "Tarjeta de prueba",
+                "pay_sandboxSuccess": "Una tarjeta que se acepta",
+                "pay_sandboxDeclined": "Una tarjeta que se rechaza",
+                "pay_sandboxInsufficient": "Una tarjeta sin fondos suficientes",
+                "pay_badge": "Con tecnología de Payower",
+                "adm_mode": "Modo",
+                "adm_modeDesc": "Real cobra dinero de verdad. Prueba es para una clave de sandbox (pw_sk_sandbox_) o una cuenta sandbox de Payower: no se mueve dinero y los pagos de prueba marcan los pedidos como pagados. Deja Real en un sitio que vende.",
+                "adm_modeLive": "Real",
+                "adm_modeTest": "Prueba"
+            },
+            "pageTitles": {
+                "payowerPay": "Pago"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Paga tu pedido con tarjeta."
+            }
+        },
+        "fr": {
+            "admin": {
+                "menu_payower-gateway": "Paiement Payower",
+                "menu_payower-gateway_payower_settings": "Réglages Payower",
+                "module_payower-gateway_name": "Passerelle de paiement Payower",
+                "module_payower-gateway_description": "Acceptez les paiements par carte via Payower, sur une page de carte de votre propre site",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Clés Payower et webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Clés Payower et webhook.",
+                "adm_secretKey": "Clé secrète",
+                "adm_secretKeyDesc": "Chez Payower, dans Developers > API Keys. Commence par pw_sk_live_. Une clé sandbox (pw_sk_sandbox_) ne déplace aucun argent.",
+                "adm_webhookSecret": "Secret de signature du webhook",
+                "adm_webhookSecretDesc": "Ajoutez dans Developers > Webhooks un point de terminaison qui pointe vers /api/v1/payower/webhook de ce site et s'abonne à payment_intent.succeeded, refund.created et refund.updated. Payower n'affiche le secret qu'une fois.",
+                "adm_statementSuffix": "Suffixe sur le relevé de carte",
+                "adm_statementSuffixDesc": "Facultatif. Jusqu'à 22 lettres, chiffres et espaces, ajoutés au nom de votre compte sur le relevé de carte de l'acheteur. Il sert à distinguer ce site quand un compte Payower en sert plusieurs.",
+                "perm_manage": "Gérer les réglages Payower",
+                "pay_title": "Payer par carte",
+                "pay_button": "Payer {amount}",
+                "pay_cancel": "Annuler et revenir",
+                "pay_missing": "Ce paiement est introuvable. Revenez à la commande et recommencez.",
+                "pay_refused": "Le paiement n'a pas abouti. Réessayez ou utilisez une autre carte.",
+                "pay_sandboxNote": "Mode test. Aucun argent ne circule et aucune vraie carte n'est débitée.",
+                "pay_sandboxCard": "Carte de test",
+                "pay_sandboxSuccess": "Une carte acceptée",
+                "pay_sandboxDeclined": "Une carte refusée",
+                "pay_sandboxInsufficient": "Une carte sans provision suffisante",
+                "pay_badge": "Propulsé par Payower",
+                "adm_mode": "Mode",
+                "adm_modeDesc": "Réel encaisse de l'argent véritable. Test sert à une clé sandbox (pw_sk_sandbox_) ou à un compte sandbox Payower : aucun argent ne circule et les paiements de test marquent les commandes comme payées. Laissez Réel sur un site qui vend.",
+                "adm_modeLive": "Réel",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Paiement"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Payez votre commande par carte."
+            }
+        },
+        "it": {
+            "admin": {
+                "menu_payower-gateway": "Pagamento Payower",
+                "menu_payower-gateway_payower_settings": "Impostazioni Payower",
+                "module_payower-gateway_name": "Gateway di pagamento Payower",
+                "module_payower-gateway_description": "Accetta pagamenti con carta tramite Payower, su una pagina carta del tuo sito",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Chiavi Payower e webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Chiavi Payower e webhook.",
+                "adm_secretKey": "Chiave segreta",
+                "adm_secretKeyDesc": "In Payower, sotto Developers > API Keys. Inizia con pw_sk_live_. Una chiave sandbox (pw_sk_sandbox_) non muove denaro.",
+                "adm_webhookSecret": "Segreto di firma del webhook",
+                "adm_webhookSecretDesc": "Aggiungi in Developers > Webhooks un endpoint che punti a /api/v1/payower/webhook di questo sito e sottoscriva payment_intent.succeeded, refund.created e refund.updated. Payower mostra il segreto una sola volta.",
+                "adm_statementSuffix": "Suffisso sull'estratto conto della carta",
+                "adm_statementSuffixDesc": "Facoltativo. Fino a 22 lettere, cifre e spazi, aggiunti al nome del tuo account sull'estratto conto della carta dell'acquirente. Serve a distinguere questo sito quando un account Payower ne serve più di uno.",
+                "perm_manage": "Gestisci impostazioni Payower",
+                "pay_title": "Paga con carta",
+                "pay_button": "Paga {amount}",
+                "pay_cancel": "Annulla e torna indietro",
+                "pay_missing": "Questo pagamento non è stato trovato. Torna al checkout e ricomincia.",
+                "pay_refused": "Il pagamento non è andato a buon fine. Riprova o usa un'altra carta.",
+                "pay_sandboxNote": "Modalità test. Non si muove denaro e nessuna carta reale viene addebitata.",
+                "pay_sandboxCard": "Carta di prova",
+                "pay_sandboxSuccess": "Una carta accettata",
+                "pay_sandboxDeclined": "Una carta rifiutata",
+                "pay_sandboxInsufficient": "Una carta con fondi insufficienti",
+                "pay_badge": "Con tecnologia Payower",
+                "adm_mode": "Modalità",
+                "adm_modeDesc": "Reale incassa denaro vero. Test serve per una chiave sandbox (pw_sk_sandbox_) o un account sandbox Payower: non si muove denaro e i pagamenti di prova segnano gli ordini come pagati. Lascia Reale su un sito che vende.",
+                "adm_modeLive": "Reale",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Pagamento"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Paga il tuo ordine con carta."
+            }
+        },
+        "pl": {
+            "admin": {
+                "menu_payower-gateway": "Płatności Payower",
+                "menu_payower-gateway_payower_settings": "Ustawienia Payower",
+                "module_payower-gateway_name": "Bramka płatności Payower",
+                "module_payower-gateway_description": "Przyjmuj płatności kartą przez Payower, na stronie karty we własnym serwisie",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Klucze Payower i webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Klucze Payower i webhook.",
+                "adm_secretKey": "Klucz tajny",
+                "adm_secretKeyDesc": "W Payower, w Developers > API Keys. Zaczyna się od pw_sk_live_. Klucz sandbox (pw_sk_sandbox_) nie przenosi pieniędzy.",
+                "adm_webhookSecret": "Sekret podpisu webhooka",
+                "adm_webhookSecretDesc": "Dodaj w Developers > Webhooks punkt końcowy wskazujący na /api/v1/payower/webhook tego serwisu i subskrybujący payment_intent.succeeded, refund.created oraz refund.updated. Payower pokazuje sekret tylko raz.",
+                "adm_statementSuffix": "Dopisek na wyciągu z karty",
+                "adm_statementSuffixDesc": "Opcjonalne. Do 22 liter, cyfr i spacji dodawanych do nazwy konta na wyciągu z karty kupującego. Pozwala odróżnić ten serwis, gdy jedno konto Payower obsługuje kilka.",
+                "perm_manage": "Zarządzaj ustawieniami Payower",
+                "pay_title": "Zapłać kartą",
+                "pay_button": "Zapłać {amount}",
+                "pay_cancel": "Anuluj i wróć",
+                "pay_missing": "Nie znaleziono tej płatności. Wróć do kasy i zacznij od nowa.",
+                "pay_refused": "Płatność nie została zrealizowana. Spróbuj ponownie lub użyj innej karty.",
+                "pay_sandboxNote": "Tryb testowy. Żadne pieniądze nie są przenoszone i żadna prawdziwa karta nie jest obciążana.",
+                "pay_sandboxCard": "Karta testowa",
+                "pay_sandboxSuccess": "Karta, która jest akceptowana",
+                "pay_sandboxDeclined": "Karta, która jest odrzucana",
+                "pay_sandboxInsufficient": "Karta bez wystarczających środków",
+                "pay_badge": "Obsługiwane przez Payower",
+                "adm_mode": "Tryb",
+                "adm_modeDesc": "Produkcyjny pobiera prawdziwe pieniądze. Testowy służy do klucza sandbox (pw_sk_sandbox_) lub konta sandbox Payower: pieniądze nie są przenoszone, a płatności testowe oznaczają zamówienia jako opłacone. W serwisie, który sprzedaje, zostaw Produkcyjny.",
+                "adm_modeLive": "Produkcyjny",
+                "adm_modeTest": "Testowy"
+            },
+            "pageTitles": {
+                "payowerPay": "Płatność"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Zapłać za zamówienie kartą."
+            }
+        },
+        "pt": {
+            "admin": {
+                "menu_payower-gateway": "Pagamento Payower",
+                "menu_payower-gateway_payower_settings": "Definições Payower",
+                "module_payower-gateway_name": "Gateway de pagamento Payower",
+                "module_payower-gateway_description": "Receba pagamentos por cartão através da Payower, numa página de cartão do seu próprio site",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Chaves Payower e webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Chaves Payower e webhook.",
+                "adm_secretKey": "Chave secreta",
+                "adm_secretKeyDesc": "Na Payower, em Developers > API Keys. Começa por pw_sk_live_. Uma chave sandbox (pw_sk_sandbox_) não movimenta dinheiro.",
+                "adm_webhookSecret": "Segredo de assinatura do webhook",
+                "adm_webhookSecretDesc": "Adicione em Developers > Webhooks um endpoint que aponte para /api/v1/payower/webhook deste site e subscreva payment_intent.succeeded, refund.created e refund.updated. A Payower mostra o segredo uma única vez.",
+                "adm_statementSuffix": "Sufixo no extrato do cartão",
+                "adm_statementSuffixDesc": "Opcional. Até 22 letras, algarismos e espaços, acrescentados ao nome da sua conta no extrato do cartão do comprador. Serve para distinguir este site quando uma conta Payower serve mais de um.",
+                "perm_manage": "Gerir definições Payower",
+                "pay_title": "Pagar com cartão",
+                "pay_button": "Pagar {amount}",
+                "pay_cancel": "Cancelar e voltar",
+                "pay_missing": "Este pagamento não foi encontrado. Volte ao checkout e comece de novo.",
+                "pay_refused": "O pagamento não foi concluído. Tente de novo ou use outro cartão.",
+                "pay_sandboxNote": "Modo de teste. Não há movimento de dinheiro e nenhum cartão real é debitado.",
+                "pay_sandboxCard": "Cartão de teste",
+                "pay_sandboxSuccess": "Um cartão que é aceite",
+                "pay_sandboxDeclined": "Um cartão que é recusado",
+                "pay_sandboxInsufficient": "Um cartão sem saldo suficiente",
+                "pay_badge": "Com tecnologia Payower",
+                "adm_mode": "Modo",
+                "adm_modeDesc": "Real cobra dinheiro verdadeiro. Teste serve para uma chave sandbox (pw_sk_sandbox_) ou uma conta sandbox da Payower: não há movimento de dinheiro e os pagamentos de teste marcam as encomendas como pagas. Mantenha Real num site que vende.",
+                "adm_modeLive": "Real",
+                "adm_modeTest": "Teste"
+            },
+            "pageTitles": {
+                "payowerPay": "Pagamento"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Pague a sua encomenda com cartão."
+            }
+        },
+        "ru": {
+            "admin": {
+                "menu_payower-gateway": "Оплата Payower",
+                "menu_payower-gateway_payower_settings": "Настройки Payower",
+                "module_payower-gateway_name": "Платёжный шлюз Payower",
+                "module_payower-gateway_description": "Принимайте оплату картой через Payower на странице карты вашего сайта",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Ключи Payower и вебхук."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Ключи Payower и вебхук.",
+                "adm_secretKey": "Секретный ключ",
+                "adm_secretKeyDesc": "В Payower, в разделе Developers > API Keys. Начинается с pw_sk_live_. Ключ песочницы (pw_sk_sandbox_) не перемещает деньги.",
+                "adm_webhookSecret": "Секрет подписи вебхука",
+                "adm_webhookSecretDesc": "Добавьте в Developers > Webhooks адрес, который указывает на /api/v1/payower/webhook этого сайта и подписан на payment_intent.succeeded, refund.created и refund.updated. Payower показывает секрет один раз.",
+                "adm_statementSuffix": "Дополнение в выписке по карте",
+                "adm_statementSuffixDesc": "Необязательно. До 22 букв, цифр и пробелов, которые добавляются к названию аккаунта в выписке по карте покупателя. Помогает отличить этот сайт, когда один аккаунт Payower обслуживает несколько.",
+                "perm_manage": "Управлять настройками Payower",
+                "pay_title": "Оплата картой",
+                "pay_button": "Оплатить {amount}",
+                "pay_cancel": "Отменить и вернуться",
+                "pay_missing": "Этот платёж не найден. Вернитесь к оформлению заказа и начните заново.",
+                "pay_refused": "Платёж не прошёл. Попробуйте ещё раз или используйте другую карту.",
+                "pay_sandboxNote": "Тестовый режим. Деньги не перемещаются, настоящая карта не списывается.",
+                "pay_sandboxCard": "Тестовая карта",
+                "pay_sandboxSuccess": "Карта, которая принимается",
+                "pay_sandboxDeclined": "Карта, которая отклоняется",
+                "pay_sandboxInsufficient": "Карта с недостатком средств",
+                "pay_badge": "Работает на Payower",
+                "adm_mode": "Режим",
+                "adm_modeDesc": "Боевой принимает настоящие деньги. Тестовый нужен для ключа песочницы (pw_sk_sandbox_) или аккаунта песочницы Payower: деньги не перемещаются, а тестовые платежи отмечают заказы оплаченными. На продающем сайте оставьте Боевой.",
+                "adm_modeLive": "Боевой",
+                "adm_modeTest": "Тестовый"
+            },
+            "pageTitles": {
+                "payowerPay": "Оплата"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Оплатите заказ картой."
+            }
+        },
+        "zh": {
+            "admin": {
+                "menu_payower-gateway": "Payower 支付",
+                "menu_payower-gateway_payower_settings": "Payower 设置",
+                "module_payower-gateway_name": "Payower 支付网关",
+                "module_payower-gateway_description": "通过 Payower 在您自己网站的银行卡页面上接受银行卡付款",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payower 密钥和 Webhook。"
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payower 密钥和 Webhook。",
+                "adm_secretKey": "私密密钥",
+                "adm_secretKeyDesc": "在 Payower 的 Developers > API Keys 中。以 pw_sk_live_ 开头。沙盒密钥（pw_sk_sandbox_）不会产生资金流动。",
+                "adm_webhookSecret": "Webhook 签名密钥",
+                "adm_webhookSecretDesc": "在 Developers > Webhooks 中添加一个指向本站 /api/v1/payower/webhook 的端点，并订阅 payment_intent.succeeded、refund.created 和 refund.updated。Payower 只显示一次该密钥。",
+                "adm_statementSuffix": "银行卡账单后缀",
+                "adm_statementSuffixDesc": "可选。最多 22 个字母、数字和空格，附加在买家银行卡账单上的账户名称之后。当一个 Payower 账户服务多个网站时，用它来区分本站。",
+                "perm_manage": "管理 Payower 设置",
+                "pay_title": "银行卡付款",
+                "pay_button": "支付 {amount}",
+                "pay_cancel": "取消并返回",
+                "pay_missing": "未找到此付款。请返回结账页面重新开始。",
+                "pay_refused": "付款未成功。请重试或使用其他银行卡。",
+                "pay_sandboxNote": "测试模式。不会产生资金流动，也不会向真实银行卡扣款。",
+                "pay_sandboxCard": "测试卡",
+                "pay_sandboxSuccess": "会被接受的卡",
+                "pay_sandboxDeclined": "会被拒绝的卡",
+                "pay_sandboxInsufficient": "余额不足的卡",
+                "pay_badge": "由 Payower 提供支持",
+                "adm_mode": "模式",
+                "adm_modeDesc": "正式模式收取真实款项。测试模式用于沙盒密钥（pw_sk_sandbox_）或 Payower 沙盒账户：不会产生资金流动，测试付款会把订单标记为已支付。正在销售的网站请保持正式模式。",
+                "adm_modeLive": "正式",
+                "adm_modeTest": "测试"
+            },
+            "pageTitles": {
+                "payowerPay": "付款"
+            },
+            "pageDescriptions": {
+                "payowerPay": "使用银行卡支付您的订单。"
+            }
+        },
+        "az": {
+            "admin": {
+                "menu_payower-gateway": "Payower Ödəniş",
+                "menu_payower-gateway_payower_settings": "Payower Ayarları",
+                "module_payower-gateway_name": "Payower Ödəniş Sistemi",
+                "module_payower-gateway_description": "Payower ilə öz saytınızdakı kart səhifəsində kart ödənişləri qəbul edin",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payower açarları və webhook."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payower açarları və webhook.",
+                "adm_secretKey": "Gizli açar",
+                "adm_secretKeyDesc": "Payower-də Developers > API Keys bölməsində. pw_sk_live_ ilə başlayır. Sandbox açarı (pw_sk_sandbox_) pul hərəkəti yaratmır.",
+                "adm_webhookSecret": "Webhook imza açarı",
+                "adm_webhookSecretDesc": "Developers > Webhooks bölməsində bu saytın /api/v1/payower/webhook ünvanına gedən bir son nöqtə əlavə edin; payment_intent.succeeded, refund.created və refund.updated hadisələrini seçin. Payower açarı bir dəfə göstərir.",
+                "adm_statementSuffix": "Kart çıxarışı əlavəsi",
+                "adm_statementSuffixDesc": "İstəyə bağlı. Ən çox 22 hərf, rəqəm və boşluq; alıcının kart çıxarışında hesab adınıza əlavə olunur. Bir Payower hesabı bir neçə sayta xidmət edirsə, bu saytı ayırmaq üçün istifadə edin.",
+                "perm_manage": "Payower ayarlarını idarə et",
+                "pay_title": "Kartla ödə",
+                "pay_button": "{amount} ödə",
+                "pay_cancel": "İmtina et və geri qayıt",
+                "pay_missing": "Bu ödəniş tapılmadı. Ödəniş addımına qayıdıb yenidən başlayın.",
+                "pay_refused": "Ödəniş baş tutmadı. Yenidən cəhd edin və ya başqa kart istifadə edin.",
+                "pay_sandboxNote": "Test rejimi. Pul hərəkəti olmur və real kartdan çıxılmır.",
+                "pay_sandboxCard": "Test kartı",
+                "pay_sandboxSuccess": "Qəbul edilən kart",
+                "pay_sandboxDeclined": "Rədd edilən kart",
+                "pay_sandboxInsufficient": "Balansı çatmayan kart",
+                "pay_badge": "Payower ilə təmin edilir",
+                "adm_mode": "Rejim",
+                "adm_modeDesc": "Canlı real pul alır. Test sandbox açarı (pw_sk_sandbox_) və ya Payower sandbox hesabı üçündür: pul hərəkəti olmur və test ödənişləri sifarişləri ödənilmiş sayır. Satış edən saytda Canlı qalsın.",
+                "adm_modeLive": "Canlı",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Ödəniş"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Sifarişinizi kartla ödəyin."
+            }
+        },
+        "et": {
+            "admin": {
+                "menu_payower-gateway": "Payoweri makse",
+                "menu_payower-gateway_payower_settings": "Payoweri seaded",
+                "module_payower-gateway_name": "Payoweri makselahendus",
+                "module_payower-gateway_description": "Võta Payoweri kaudu vastu kaardimakseid oma saidi kaardilehel",
+                "settings_payower-gateway": "Payower",
+                "settings_payower-gateway_description": "Payoweri võtmed ja veebihaak."
+            },
+            "payowerGateway": {
+                "adm_title": "Payower",
+                "adm_subtitle": "Payoweri võtmed ja veebihaak.",
+                "adm_secretKey": "Salavõti",
+                "adm_secretKeyDesc": "Payoweris jaotises Developers > API Keys. Algab tähtedega pw_sk_live_. Liivakasti võti (pw_sk_sandbox_) raha ei liiguta.",
+                "adm_webhookSecret": "Veebihaagi allkirjastamise saladus",
+                "adm_webhookSecretDesc": "Lisa jaotises Developers > Webhooks lõpp-punkt, mis osutab selle saidi aadressile /api/v1/payower/webhook ja tellib sündmused payment_intent.succeeded, refund.created ja refund.updated. Payower näitab saladust ühe korra.",
+                "adm_statementSuffix": "Kaardiväljavõtte järelliide",
+                "adm_statementSuffixDesc": "Valikuline. Kuni 22 tähte, numbrit ja tühikut, mis lisatakse ostja kaardiväljavõttel sinu konto nimele. Kasuta seda selle saidi eristamiseks, kui üks Payoweri konto teenindab mitut saiti.",
+                "perm_manage": "Halda Payoweri seadeid",
+                "pay_title": "Maksa kaardiga",
+                "pay_button": "Maksa {amount}",
+                "pay_cancel": "Tühista ja mine tagasi",
+                "pay_missing": "Seda makset ei leitud. Mine tagasi kassasse ja alusta uuesti.",
+                "pay_refused": "Makse ei õnnestunud. Proovi uuesti või kasuta teist kaarti.",
+                "pay_sandboxNote": "Testrežiim. Raha ei liigu ja päris kaarti ei debiteerita.",
+                "pay_sandboxCard": "Testkaart",
+                "pay_sandboxSuccess": "Kaart, mis võetakse vastu",
+                "pay_sandboxDeclined": "Kaart, mis lükatakse tagasi",
+                "pay_sandboxInsufficient": "Kaart, millel pole piisavalt raha",
+                "pay_badge": "Teenust pakub Payower",
+                "adm_mode": "Režiim",
+                "adm_modeDesc": "Päris võtab vastu päris raha. Test on liivakasti võtme (pw_sk_sandbox_) või Payoweri liivakastikonto jaoks: raha ei liigu ja testmaksed märgivad tellimused makstuks. Müüval saidil jäta Päris.",
+                "adm_modeLive": "Päris",
+                "adm_modeTest": "Test"
+            },
+            "pageTitles": {
+                "payowerPay": "Makse"
+            },
+            "pageDescriptions": {
+                "payowerPay": "Maksa oma tellimuse eest kaardiga."
+            }
+        }
+    },
+    "permissions": [
+        {
+            "name": "payower-gateway.manage",
+            "labelKey": "payowerGateway.perm_manage"
+        }
+    ]
+}
