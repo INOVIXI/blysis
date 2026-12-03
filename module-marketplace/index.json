@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T15:10:30Z",
+  "updated": "2026-12-03",
+  "updatedAt": "2026-12-03T16:38:24Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -5053,6 +5053,89 @@
         "publicRoutes": 0,
         "adminRoutes": 1,
         "apiRoutes": 1,
+        "widgets": 0
+      }
+    },
+    {
+      "id": "payower-gateway",
+      "name": "Payower Payment Gateway",
+      "description": "Take card payments through Payower, on a card page of your own site",
+      "i18n": {
+        "az": {
+          "name": "Payower Ödəniş Sistemi",
+          "description": "Payower ilə öz saytınızdakı kart səhifəsində kart ödənişləri qəbul edin"
+        },
+        "de": {
+          "name": "Payower-Zahlungsanbieter",
+          "description": "Kartenzahlungen über Payower annehmen, auf einer Kartenseite Ihrer eigenen Website"
+        },
+        "es": {
+          "name": "Pasarela de pago Payower",
+          "description": "Acepta pagos con tarjeta a través de Payower, en una página de tarjeta de tu propio sitio"
+        },
+        "et": {
+          "name": "Payoweri makselahendus",
+          "description": "Võta Payoweri kaudu vastu kaardimakseid oma saidi kaardilehel"
+        },
+        "fr": {
+          "name": "Passerelle de paiement Payower",
+          "description": "Acceptez les paiements par carte via Payower, sur une page de carte de votre propre site"
+        },
+        "it": {
+          "name": "Gateway di pagamento Payower",
+          "description": "Accetta pagamenti con carta tramite Payower, su una pagina carta del tuo sito"
+        },
+        "pl": {
+          "name": "Bramka płatności Payower",
+          "description": "Przyjmuj płatności kartą przez Payower, na stronie karty we własnym serwisie"
+        },
+        "pt": {
+          "name": "Gateway de pagamento Payower",
+          "description": "Receba pagamentos por cartão através da Payower, numa página de cartão do seu próprio site"
+        },
+        "ru": {
+          "name": "Платёжный шлюз Payower",
+          "description": "Принимайте оплату картой через Payower на странице карты вашего сайта"
+        },
+        "tr": {
+          "name": "Payower Ödeme Altyapısı",
+          "description": "Payower üzerinden, kendi sitenizdeki kart sayfasında kart ödemesi alın"
+        },
+        "zh": {
+          "name": "Payower 支付网关",
+          "description": "通过 Payower 在您自己网站的银行卡页面上接受银行卡付款"
+        }
+      },
+      "version": "1.1.1",
+      "coreVersion": "^5.0.0",
+      "author": "MrMirhan",
+      "icon": "CreditCard",
+      "category": "commerce",
+      "verified": true,
+      "updatedAt": "2026-12-03T16:38:24Z",
+      "screenshots": [],
+      "tags": [
+        "commerce"
+      ],
+      "zip": "payower-gateway.zip",
+      "dependencies": [
+        "store@^2.0.0"
+      ],
+      "conflicts": [],
+      "hooks": {
+        "emits": [
+          "payment.settled",
+          "payment.refunded"
+        ],
+        "listens": [
+          "payment.providers",
+          "payment.session"
+        ]
+      },
+      "stats": {
+        "publicRoutes": 1,
+        "adminRoutes": 1,
+        "apiRoutes": 2,
         "widgets": 0
       }
     },
