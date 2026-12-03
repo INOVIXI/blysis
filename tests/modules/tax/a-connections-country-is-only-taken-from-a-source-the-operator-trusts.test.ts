@@ -134,9 +134,16 @@ describe("the store's own answer", () => {
 describe("asking for a billing address", () => {
     it("is only switched on, never off", async () => {
         stored.current = { ...EU, requireBillingAddress: false };
-        expect(await onBillingRequired(false, { currency: "EUR", total: 10 })).toBe(false);
-        expect(await onBillingRequired(true, { currency: "EUR", total: 10 })).toBe(true);
+        expect(await onBillingRequired(false, { currency: "EUR", total: 10, paidFromBalance: false })).toBe(false);
+        expect(await onBillingRequired(true, { currency: "EUR", total: 10, paidFromBalance: false })).toBe(true);
         stored.current = { ...EU, requireBillingAddress: true };
-        expect(await onBillingRequired(false, { currency: "EUR", total: 10 })).toBe(true);
+        expect(await onBillingRequired(false, { currency: "EUR", total: 10, paidFromBalance: false })).toBe(true);
+    });
+
+    it("is not asked of an order paid from the balance, which carries no tax to find a rate for", async () => {
+        stored.current = { ...EU, requireBillingAddress: true };
+        expect(await onBillingRequired(false, { currency: "EUR", total: 10, paidFromBalance: true })).toBe(false);
+        // Another module's yes is kept: an invoice may still need a name.
+        expect(await onBillingRequired(true, { currency: "EUR", total: 10, paidFromBalance: true })).toBe(true);
     });
 });

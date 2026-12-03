@@ -126,6 +126,28 @@ export function priceOfCredits(credits: number, pricePerUnit: number): number {
     return cents(credits * pricePerUnit) / 100;
 }
 
+/**
+ * The amount to type so the top-up gives at least this many credits.
+ *
+ * A cart that is short of credits sends its buyer to the top-up page with
+ * what is missing, and the page starts from this. The tax and the method's
+ * fee are added on top of it and never taken out of the credits, so the
+ * credits this amount buys are the credits that land. Rounded up to a whole
+ * credit and to the cent that still buys it, and raised to the smallest
+ * top-up the shop takes: loading a little more than needed is a purchase that
+ * goes through, and loading a little less is a second trip.
+ */
+export function amountForCredits(needed: number, limits: Pick<TopUpLimits, "pricePerUnit" | "min">): number {
+    if (!Number.isFinite(needed) || needed <= 0) return 0;
+    let credits = Math.max(Math.ceil(needed - 1e-9), Math.ceil(limits.min / limits.pricePerUnit - 1e-9));
+    // A price rounds to the nearest cent, which can be the cent below the
+    // limit or below the one that buys the last credit.
+    while (cents(priceOfCredits(credits, limits.pricePerUnit)) < cents(limits.min)) credits += 1;
+    let amount = priceOfCredits(credits, limits.pricePerUnit);
+    while (creditsFor(amount, limits.pricePerUnit) < credits) amount = (cents(amount) + 1) / 100;
+    return amount;
+}
+
 /** Why a typed top-up is refused, with the limit it broke for the message. */
 export type TopUpRefusal =
     | { code: "credit_top_up_typed_off" }

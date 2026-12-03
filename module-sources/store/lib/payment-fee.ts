@@ -24,6 +24,12 @@ export interface FeeRow {
     fixed: number;
     /** ISO 4217, uppercase; null means the order's own currency. */
     fixedCurrency: string | null;
+    /**
+     * The smallest order or top-up this method takes, in the shop's currency;
+     * 0 means any. It stands whether or not the fee is passed on: a flat
+     * processor fee can be most of a small payment either way.
+     */
+    minimum: number;
 }
 
 /** The fee a method carries, before its fixed part is in the order's currency. */
@@ -70,9 +76,25 @@ export function readFeeTable(value: unknown): Record<string, FeeRow> {
             percent: amount(row.percent),
             fixed: amount(row.fixed),
             fixedCurrency: currencyCode(row.fixedCurrency),
+            // A row saved before a method could have a minimum has none.
+            minimum: amount(row.minimum),
         };
     }
     return table;
+}
+
+/**
+ * The minimum this payment falls short of, or null when the method takes it.
+ *
+ * `total` is what is being bought, before the method's own fee: the operator
+ * sets the limit against the price on the page, and a fee added on top must
+ * not be what carries a small order over it. Compared in hundredths, so 49.999
+ * of floating point is not a 50 that fails.
+ */
+export function shortOfMinimum(row: { minimum?: number | null } | null | undefined, total: number): number | null {
+    const minimum = amount(row?.minimum);
+    if (minimum === 0) return null;
+    return Math.round(total * 100) < Math.round(minimum * 100) ? minimum : null;
 }
 
 /**

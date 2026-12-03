@@ -2,7 +2,7 @@
   "id": "tax",
   "name": "Tax",
   "description": "Charge tax by the buyer's country, call it what the law calls it, and keep the reason and the evidence on every order.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "coreVersion": "^5.30.0",
   "category": "commerce",
   "author": "MrMirhan",

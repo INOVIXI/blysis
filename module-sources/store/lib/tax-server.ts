@@ -1,11 +1,12 @@
 /**
  * Asking what tax a sale carries.
  *
- * Every place the store prices a sale asks here - the checkout, in both its
- * credits and its gateway halves, and a purchase a game server makes - so a
- * tax module installed tomorrow changes all of them at once, and a shop with
- * none keeps charging its own two settings. The rules for reading an answer
- * are in `tax.ts`.
+ * Every place the store prices a sale asks here - the checkout, a top-up and
+ * a purchase a game server makes - so a tax module installed tomorrow changes
+ * all of them at once, and a shop with none keeps charging its own two
+ * settings. What is paid from the credit balance is asked too and then charged
+ * nothing: see `balanceTaxAnswer`. The rules for reading an answer are in
+ * `tax.ts`.
  */
 import { applyFiltersAsync } from "@/core/sdk";
 import { moduleSettings } from "@/core/sdk/server";

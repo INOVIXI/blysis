@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { writeError, errorMessage } from "@/core/sdk";
 import { isPlayerName } from "../../../lib/player-name";
 import { checkoutSummary, type ProcessorFee } from "../../../lib/pricing";
+import { shortOfMinimum } from "../../../lib/payment-fee";
 import { taxLineText } from "../../../lib/tax";
 
 interface CartItem {
@@ -49,6 +50,8 @@ interface PaymentProvider {
     fee?: ProcessorFee | null;
     /** Set when the checkout would refuse this method right now. */
     unavailable?: string;
+    /** The smallest order this method takes, in the shop's currency, or none. */
+    minimum?: number | null;
 }
 
 /** The tax a sale would carry, as `/store/payment-providers` answers it. */
@@ -106,7 +109,9 @@ export default function CartPage() {
     const [providers, setProviders] = useState<PaymentProvider[]>([]);
     const [creditsAvailable, setCreditsAvailable] = useState(false);
     const [creditBalance, setCreditBalance] = useState<number>(0);
-    const [billingRequired, setBillingRequired] = useState(false);
+    // Asked for both ways of paying: an order paid from the balance carries
+    // no tax, so what asks for an address to find a rate does not ask it.
+    const [billingRequiredFor, setBillingRequiredFor] = useState({ gateway: false, balance: false });
     const [billing, setBilling] = useState<BillingDetails>(EMPTY_BILLING);
     // Which boxes the endpoint named, so the form marks them rather than
     // saying "something is missing" over a page of fields.
@@ -142,6 +147,8 @@ export default function CartPage() {
         if (creditsOnly) setPaymentMethod("credits");
     }, [creditsOnly]);
     const shownProviders = creditsOnly ? [] : providers;
+    const fromBalance = paymentMethod === "credits";
+    const billingRequired = fromBalance ? billingRequiredFor.balance : billingRequiredFor.gateway;
 
     // Which gateways are installed and configured is a question only the
     // server can answer - it is the sum of the payment.providers filter - and
@@ -165,7 +172,10 @@ export default function CartPage() {
                 .then(r => r.ok ? r.json() : null)
                 .then(data => {
                     if (cancelled) return;
-                    setBillingRequired(data?.billingRequired === true);
+                    setBillingRequiredFor({
+                        gateway: data?.billingRequired === true,
+                        balance: data?.billingRequiredFromBalance === true,
+                    });
                     const list: PaymentProvider[] = Array.isArray(data?.providers) ? data.providers : [];
                     setProviders(list);
                     setPaymentMethod(prev => prev || list.find(p => !p.unavailable)?.id || "");
@@ -372,17 +382,34 @@ export default function CartPage() {
     //
     // The tax comes first and the fee is grossed up on the taxed total, with
     // the function the checkout's figures come from: see `checkoutSummary`.
-    // Credits pay the total; only a gateway carries a fee.
-    const chosenFee = paymentMethod === "credits" ? null : providers.find(p => p.id === paymentMethod)?.fee ?? null;
-    const summary = checkoutSummary({
+    //
+    // Both belong to a payment a gateway takes. An order paid from the
+    // balance carries neither: the credits were taxed when they were loaded,
+    // and the checkout charges the price alone.
+    const chosenFee = fromBalance ? null : providers.find(p => p.id === paymentMethod)?.fee ?? null;
+    const basket = {
         subtotal: cart?.total ?? 0,
         couponDiscount,
         creatorDiscount: creatorApplied?.discount ?? 0,
-        taxRate: tax?.rate ?? 0,
+    };
+    const summary = checkoutSummary({
+        ...basket,
+        taxRate: fromBalance ? 0 : tax?.rate ?? 0,
         taxIncluded: tax?.included ?? false,
         fee: chosenFee,
     });
     const orderTotal = summary.total;
+    // What the balance would be asked for, whichever method is picked now, so
+    // the credits button says "insufficient" about the right number.
+    const balanceTotal = checkoutSummary({ ...basket, taxRate: 0, taxIncluded: false, fee: null }).total;
+    const missingCredits = Math.max(0, Math.round((balanceTotal - creditBalance) * 100) / 100);
+    // Against the order a gateway would be asked for, before the method's
+    // fee, as the checkout compares it: taxed, even while the balance is the
+    // method picked, because the button is about paying through that gateway.
+    const gatewayTotal = checkoutSummary({ ...basket, taxRate: tax?.rate ?? 0, taxIncluded: tax?.included ?? false, fee: null }).total;
+    const tooSmallFor = (provider: PaymentProvider) => shortOfMinimum(provider, gatewayTotal) !== null;
+    const picked = providers.find(p => p.id === paymentMethod);
+    const pickedTooSmall = paymentMethod !== "credits" && picked !== undefined && tooSmallFor(picked);
     const paymentFee = summary.surcharge;
 
     const waiting = loading ? (
@@ -641,7 +668,7 @@ export default function CartPage() {
                                         <span>{tax.included ? formatPrice(summary.tax) : `+${formatPrice(summary.tax)}`}</span>
                                     </div>
                                 )}
-                                {tax && tax.rate > 0 && !taxCountryKnown && (
+                                {tax && tax.rate > 0 && !taxCountryKnown && !fromBalance && (
                                     <p className="text-xs text-muted-foreground">{t('taxMayChange')}</p>
                                 )}
 
@@ -674,7 +701,7 @@ export default function CartPage() {
                                                 key={provider.id}
                                                 type="button"
                                                 onClick={() => setPaymentMethod(provider.id)}
-                                                disabled={Boolean(provider.unavailable)}
+                                                disabled={Boolean(provider.unavailable) || tooSmallFor(provider)}
                                                 className={`flex items-center gap-3 p-3 rounded-lg border transition-colors text-left disabled:opacity-60 ${
                                                     paymentMethod === provider.id
                                                         ? "border-primary bg-primary/5 ring-1 ring-primary"
@@ -695,6 +722,11 @@ export default function CartPage() {
                                                     {provider.unavailable && (
                                                         <p className="text-xs text-destructive">{t('paymentMethodUnavailable')}</p>
                                                     )}
+                                                    {provider.minimum ? (
+                                                        <p className={`text-xs ${tooSmallFor(provider) ? "text-destructive" : "text-muted-foreground"}`}>
+                                                            {t('paymentMethodMinimum', { amount: formatPrice(provider.minimum) })}
+                                                        </p>
+                                                    ) : null}
                                                 </div>
                                                 <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                                                     paymentMethod === provider.id ? "border-primary" : "border-muted-foreground"
@@ -718,7 +750,7 @@ export default function CartPage() {
                                                     <span className="text-sm font-medium">{t('payWithCredits')}</span>
                                                     <p className="text-xs text-muted-foreground">
                                                         {t('balance', { amount: formatPrice(creditBalance) })}
-                                                        {cart && creditBalance < orderTotal && (
+                                                        {cart && missingCredits > 0 && (
                                                             <span className="text-destructive">({t('insufficient')})</span>
                                                         )}
                                                     </p>
@@ -734,8 +766,12 @@ export default function CartPage() {
                                             <p className="text-sm text-muted-foreground">{t('noPaymentMethods')}</p>
                                         )}
                                     </div>
-                                    {creditsAvailable && cart && creditBalance < orderTotal && (
-                                        <Link href="/store/credits" className="block text-sm text-primary hover:underline">
+                                    {/* With what is missing, so the top-up page
+                                        starts from it. The tax and the fee
+                                        of that payment go on top there and
+                                        are not taken out of the credits. */}
+                                    {creditsAvailable && cart && missingCredits > 0 && (
+                                        <Link href={`/store/credits?need=${missingCredits}`} className="block text-sm text-primary hover:underline">
                                             {t("topUp_loadForCart")}
                                         </Link>
                                     )}
@@ -749,7 +785,7 @@ export default function CartPage() {
                                     className="w-full"
                                     size="lg"
                                     onClick={handleCheckout}
-                                    disabled={checkingOut || !playerName.trim() || !paymentMethod}
+                                    disabled={checkingOut || !playerName.trim() || !paymentMethod || pickedTooSmall}
                                 >
                                     {checkingOut ? (
                                         <><Loader2 className="w-4 h-4 animate-spin" /> {t('processing')}</>

@@ -9,7 +9,7 @@
  */
 import { applyFiltersAsync } from "@/core/sdk";
 import { prisma } from "@/core/sdk/server";
-import { FEE_TABLE_KEY, feeInOrderCurrency, feeRuleFor, readFeeTable, type FeeRow } from "./payment-fee";
+import { FEE_TABLE_KEY, feeInOrderCurrency, feeRuleFor, readFeeTable, shortOfMinimum, type FeeRow } from "./payment-fee";
 import type { ProcessorFee } from "./pricing";
 
 /** The fee to gross up for, nothing, or why the method cannot be used now. */
@@ -19,6 +19,14 @@ export type ResolvedFee = { ok: true; fee: ProcessorFee | null } | { ok: false; 
 export async function readPaymentFees(): Promise<Record<string, FeeRow>> {
     const row = await prisma.setting.findUnique({ where: { key: FEE_TABLE_KEY } });
     return readFeeTable(row?.value);
+}
+
+/**
+ * The minimum a payment falls short of for the method it named, or null.
+ * One function for the checkout and the top-up, so both refuse the same way.
+ */
+export async function minimumNotReached(providerId: string, total: number): Promise<number | null> {
+    return shortOfMinimum((await readPaymentFees())[providerId], total);
 }
 
 export async function paymentFeeFor(

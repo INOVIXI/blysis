@@ -658,7 +658,18 @@ model CreditBonusCampaign {
 model CreditTopUp {
   id        String            @id @default(cuid())
   credits   Int
+  /// What the buyer pays before the payment method's fee, tax included.
   amount    Decimal           @db.Decimal(10, 2)
+  /// The part of `amount` that is tax: added on top of the credits' price,
+  /// or found inside it, as `taxRecord` says. Never part of `credits`.
+  tax       Decimal           @default(0) @db.Decimal(10, 2)
+  /// What the `store.tax` question answered when the payment started, in the
+  /// shape an order keeps under `metadata.tax`. Null on a top-up started
+  /// before top-ups carried tax.
+  taxRecord Json?
+  /// Who the invoice is made out to, when something asked. See
+  /// `Order.billingDetails`.
+  billingDetails Json?
   /// The payment method's fee passed on to the buyer, in `currency`. The
   /// gateway is asked for `amount` plus this, and a settlement is held
   /// against the two together.

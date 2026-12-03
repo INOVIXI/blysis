@@ -2,7 +2,7 @@
   "id": "store",
   "name": "Store Module",
   "description": "Complete e-commerce functionality with products, categories, cart and orders",
-  "version": "2.57.3",
+  "version": "2.59.0",
   "coreVersion": "^5.44.0",
   "category": "commerce",
   "author": "Blysis Team",
@@ -241,14 +241,14 @@
       "max": 100,
       "step": 0.01,
       "label": "Tax rate (%)",
-      "description": "Zero switches tax off. Applied after any discount. Not used while a tax module is installed."
+      "description": "Zero switches tax off. Charged on a payment a gateway takes, a credit top-up included, after any discount. An order paid from the credit balance carries none. Not used while a tax module is installed."
     },
     {
       "key": "taxIncluded",
       "type": "boolean",
       "default": false,
       "label": "Prices already include tax",
-      "description": "On, the shown price is what the customer pays and holds the tax. Off, tax is added at checkout. Not used while a tax module is installed."
+      "description": "On, the shown price is what the customer pays and holds the tax. Off, tax is added when a gateway takes the payment. Not used while a tax module is installed."
     },
     {
       "key": "thankYouCouponEnabled",
@@ -1551,6 +1551,7 @@
           "chest_recipient_refuses_gifts": "That member does not accept gifts.",
           "chest_gift_to_self": "That is your own chest.",
           "fee_rate_unavailable": "That payment method cannot be used right now: its fee cannot be converted into this currency. Pick another method or try again later.",
+          "payment_below_minimum": "This payment method takes larger payments only. Add to your order or pick another method.",
           "credit_bonus_dates": "The campaign must end after it starts.",
           "credit_bonus_tiers": "Each tier must ask for more money and give a higher percent (1 to 500) than the one before. Up to 10 tiers.",
           "store_sale_dates": "The sale must end after it starts.",
@@ -1751,6 +1752,8 @@
         "fees_fixedCurrency": "Currency of the fixed amount",
         "fees_shopCurrency": "Shop currency ({currency})",
         "fees_conversionHelp": "A fixed amount in another currency is converted at checkout with the site's exchange rates. If no rate is available, the method cannot be used until one is.",
+        "fees_minimum": "Smallest payment ({currency})",
+        "fees_minimumHelp": "An order or a top-up below this amount cannot be paid with this method. 0 means no limit.",
         "fees_save": "Save",
         "fees_saved": "Payment fee saved",
         "fees_saveFailed": "The payment fee could not be saved",
@@ -1761,6 +1764,7 @@
         "amountPaid": "Amount paid",
         "paymentFeeTerms": "Fee: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Not available right now",
+        "paymentMethodMinimum": "For payments of {amount} or more",
         "taxLabel_tax": "Tax",
         "taxLabel_vat": "VAT",
         "taxLabel_gst": "GST",
@@ -1948,7 +1952,9 @@
         "adm_variantRemove": "Remove variant",
         "adm_variantRemoveConfirm": "Remove this variant? A variant somebody already bought stays in their order and is only switched off.",
         "adm_variantMoveUp": "Move up",
-        "adm_variantMoveDown": "Move down"
+        "adm_variantMoveDown": "Move down",
+        "taxReason_paidFromBalance": "Paid from the credit balance: the tax was charged when the credits were bought",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Shopping Cart",
@@ -2639,6 +2645,7 @@
           "chest_recipient_refuses_gifts": "Bu üye hediye kabul etmiyor.",
           "chest_gift_to_self": "Bu senin kendi sandığın.",
           "fee_rate_unavailable": "Bu ödeme yöntemi şu anda kullanılamıyor: ücreti bu para birimine çevrilemiyor. Başka bir yöntem seçin ya da daha sonra yeniden deneyin.",
+          "payment_below_minimum": "Bu ödeme yöntemi yalnızca daha yüksek tutarları kabul ediyor. Siparişinize ekleme yapın ya da başka bir yöntem seçin.",
           "credit_bonus_dates": "Kampanya başladıktan sonra bitmelidir.",
           "credit_bonus_tiers": "Her kademe bir öncekinden daha fazla ödeme istemeli ve daha yüksek bir yüzde (1-500) vermelidir. En fazla 10 kademe.",
           "store_sale_dates": "İndirim başladıktan sonra bitmelidir.",
@@ -2839,6 +2846,8 @@
         "fees_fixedCurrency": "Sabit tutarın para birimi",
         "fees_shopCurrency": "Mağaza para birimi ({currency})",
         "fees_conversionHelp": "Başka bir para birimindeki sabit tutar, ödeme sırasında sitenin döviz kurlarıyla çevrilir. Kur yoksa yöntem, bir kur bulunana kadar kullanılamaz.",
+        "fees_minimum": "En düşük ödeme ({currency})",
+        "fees_minimumHelp": "Bu tutarın altındaki sipariş ya da bakiye yüklemesi bu yöntemle ödenemez. 0 sınır yok demektir.",
         "fees_save": "Kaydet",
         "fees_saved": "Ödeme ücreti kaydedildi",
         "fees_saveFailed": "Ödeme ücreti kaydedilemedi",
@@ -2849,6 +2858,7 @@
         "amountPaid": "Ödenen tutar",
         "paymentFeeTerms": "Ücret: %{percent} + {fixed}",
         "paymentMethodUnavailable": "Şu anda kullanılamıyor",
+        "paymentMethodMinimum": "{amount} ve üzeri ödemeler için",
         "taxLabel_tax": "Vergi",
         "taxLabel_vat": "KDV",
         "taxLabel_gst": "GST",
@@ -3036,7 +3046,9 @@
         "adm_variantRemove": "Seçeneği kaldır",
         "adm_variantRemoveConfirm": "Bu seçenek kaldırılsın mı? Daha önce satın alınmış bir seçenek siparişte kalır ve yalnızca satıştan kalkar.",
         "adm_variantMoveUp": "Yukarı taşı",
-        "adm_variantMoveDown": "Aşağı taşı"
+        "adm_variantMoveDown": "Aşağı taşı",
+        "taxReason_paidFromBalance": "Kredi bakiyesinden ödendi: vergi, krediler satın alınırken alındı",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Alışveriş Sepeti",
@@ -3727,6 +3739,7 @@
           "chest_recipient_refuses_gifts": "O üzv hədiyyə qəbul etmir.",
           "chest_gift_to_self": "Bu sizin öz sandığınızdır.",
           "fee_rate_unavailable": "Bu ödəniş üsulu hazırda istifadə edilə bilməz: onun haqqı bu valyutaya çevrilə bilmir. Başqa üsul seçin və ya sonra yenidən cəhd edin.",
+          "payment_below_minimum": "Bu ödəniş üsulu yalnız daha böyük məbləğləri qəbul edir. Sifarişinizə əlavə edin və ya başqa üsul seçin.",
           "credit_bonus_dates": "Kampaniya başladıqdan sonra bitməlidir.",
           "credit_bonus_tiers": "Hər pillə əvvəlkindən daha çox ödəniş istəməli və daha yüksək faiz (1-500) verməlidir. Ən çox 10 pillə.",
           "store_sale_dates": "Endirim başladıqdan sonra bitməlidir.",
@@ -3927,6 +3940,8 @@
         "fees_fixedCurrency": "Sabit məbləğin valyutası",
         "fees_shopCurrency": "Mağaza valyutası ({currency})",
         "fees_conversionHelp": "Başqa valyutadakı sabit məbləğ ödəniş zamanı saytın valyuta məzənnələri ilə çevrilir. Məzənnə yoxdursa, üsul məzənnə olana qədər istifadə edilə bilməz.",
+        "fees_minimum": "Ən kiçik ödəniş ({currency})",
+        "fees_minimumHelp": "Bu məbləğdən aşağı sifariş və ya balans artırma bu üsulla ödənilə bilməz. 0 limit yoxdur deməkdir.",
         "fees_save": "Yadda saxla",
         "fees_saved": "Ödəniş haqqı yadda saxlanıldı",
         "fees_saveFailed": "Ödəniş haqqı yadda saxlanıla bilmədi",
@@ -3937,6 +3952,7 @@
         "amountPaid": "Ödənilmiş məbləğ",
         "paymentFeeTerms": "Haqq: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Hazırda əlçatan deyil",
+        "paymentMethodMinimum": "{amount} və daha çox ödənişlər üçün",
         "taxLabel_tax": "Vergi",
         "taxLabel_vat": "ƏDV",
         "taxLabel_gst": "GST",
@@ -4124,7 +4140,9 @@
         "adm_variantRemove": "Variantı sil",
         "adm_variantRemoveConfirm": "Bu variant silinsin? Artıq alınmış variant sifarişdə qalır və yalnız satışdan çıxarılır.",
         "adm_variantMoveUp": "Yuxarı köçür",
-        "adm_variantMoveDown": "Aşağı köçür"
+        "adm_variantMoveDown": "Aşağı köçür",
+        "taxReason_paidFromBalance": "Kredit balansından ödənilib: vergi kreditlər alınarkən tutulub",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Alış-veriş səbəti",
@@ -4815,6 +4833,7 @@
           "chest_recipient_refuses_gifts": "Dieses Mitglied nimmt keine Geschenke an.",
           "chest_gift_to_self": "Das ist deine eigene Truhe.",
           "fee_rate_unavailable": "Diese Zahlungsart ist gerade nicht verfügbar: Ihre Gebühr kann nicht in diese Währung umgerechnet werden. Wähle eine andere Zahlungsart oder versuche es später erneut.",
+          "payment_below_minimum": "Diese Zahlungsart nimmt nur größere Beträge an. Ergänze deine Bestellung oder wähle eine andere Zahlungsart.",
           "credit_bonus_dates": "Die Aktion muss nach ihrem Beginn enden.",
           "credit_bonus_tiers": "Jede Stufe muss mehr Geld verlangen und einen höheren Prozentsatz (1 bis 500) geben als die vorige. Höchstens 10 Stufen.",
           "store_sale_dates": "Der Rabatt muss nach seinem Beginn enden.",
@@ -5015,6 +5034,8 @@
         "fees_fixedCurrency": "Währung des festen Betrags",
         "fees_shopCurrency": "Shop-Währung ({currency})",
         "fees_conversionHelp": "Ein fester Betrag in einer anderen Währung wird beim Checkout mit den Wechselkursen der Website umgerechnet. Ohne Kurs ist die Zahlungsart nicht nutzbar, bis einer vorliegt.",
+        "fees_minimum": "Kleinste Zahlung ({currency})",
+        "fees_minimumHelp": "Eine Bestellung oder Aufladung unter diesem Betrag kann mit dieser Zahlungsart nicht bezahlt werden. 0 bedeutet keine Grenze.",
         "fees_save": "Speichern",
         "fees_saved": "Zahlungsgebühr gespeichert",
         "fees_saveFailed": "Die Zahlungsgebühr konnte nicht gespeichert werden",
@@ -5025,6 +5046,7 @@
         "amountPaid": "Bezahlter Betrag",
         "paymentFeeTerms": "Gebühr: {percent} % + {fixed}",
         "paymentMethodUnavailable": "Derzeit nicht verfügbar",
+        "paymentMethodMinimum": "Für Zahlungen ab {amount}",
         "taxLabel_tax": "Steuer",
         "taxLabel_vat": "MwSt.",
         "taxLabel_gst": "GST",
@@ -5212,7 +5234,9 @@
         "adm_variantRemove": "Variante entfernen",
         "adm_variantRemoveConfirm": "Diese Variante entfernen? Eine bereits gekaufte Variante bleibt in der Bestellung und wird nur abgeschaltet.",
         "adm_variantMoveUp": "Nach oben",
-        "adm_variantMoveDown": "Nach unten"
+        "adm_variantMoveDown": "Nach unten",
+        "taxReason_paidFromBalance": "Aus dem Guthaben bezahlt: Die Steuer wurde beim Kauf der Credits berechnet",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Warenkorb",
@@ -5903,6 +5927,7 @@
           "chest_recipient_refuses_gifts": "Ese miembro no acepta regalos.",
           "chest_gift_to_self": "Ese es tu propio cofre.",
           "fee_rate_unavailable": "Ese método de pago no se puede usar ahora: su comisión no se puede convertir a esta moneda. Elige otro método o inténtalo más tarde.",
+          "payment_below_minimum": "Este método de pago solo acepta importes mayores. Añade algo a tu pedido o elige otro método.",
           "credit_bonus_dates": "La campaña debe terminar después de empezar.",
           "credit_bonus_tiers": "Cada nivel debe pedir más dinero y dar un porcentaje mayor (1 a 500) que el anterior. Hasta 10 niveles.",
           "store_sale_dates": "La rebaja debe terminar después de empezar.",
@@ -6103,6 +6128,8 @@
         "fees_fixedCurrency": "Moneda del importe fijo",
         "fees_shopCurrency": "Moneda de la tienda ({currency})",
         "fees_conversionHelp": "Un importe fijo en otra moneda se convierte al pagar con los tipos de cambio del sitio. Si no hay tipo de cambio, el método no se puede usar hasta que lo haya.",
+        "fees_minimum": "Pago mínimo ({currency})",
+        "fees_minimumHelp": "Un pedido o una recarga por debajo de este importe no se puede pagar con este método. 0 significa sin límite.",
         "fees_save": "Guardar",
         "fees_saved": "Comisión de pago guardada",
         "fees_saveFailed": "No se pudo guardar la comisión de pago",
@@ -6113,6 +6140,7 @@
         "amountPaid": "Importe pagado",
         "paymentFeeTerms": "Comisión: {percent} % + {fixed}",
         "paymentMethodUnavailable": "No disponible ahora",
+        "paymentMethodMinimum": "Para pagos de {amount} o más",
         "taxLabel_tax": "Impuesto",
         "taxLabel_vat": "IVA",
         "taxLabel_gst": "GST",
@@ -6300,7 +6328,9 @@
         "adm_variantRemove": "Quitar variante",
         "adm_variantRemoveConfirm": "¿Quitar esta variante? Una variante que alguien ya compró sigue en su pedido y solo se desactiva.",
         "adm_variantMoveUp": "Subir",
-        "adm_variantMoveDown": "Bajar"
+        "adm_variantMoveDown": "Bajar",
+        "taxReason_paidFromBalance": "Pagado con el saldo de créditos: el impuesto se cobró al comprar los créditos",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrito de compra",
@@ -6991,6 +7021,7 @@
           "chest_recipient_refuses_gifts": "See liige ei võta kingitusi vastu.",
           "chest_gift_to_self": "See on sinu enda kirst.",
           "fee_rate_unavailable": "Seda makseviisi ei saa praegu kasutada: selle tasu ei saa sellesse valuutasse teisendada. Vali muu makseviis või proovi hiljem uuesti.",
+          "payment_below_minimum": "See makseviis võtab vastu ainult suuremaid summasid. Lisa tellimusele midagi või vali muu makseviis.",
           "credit_bonus_dates": "Kampaania peab lõppema pärast algust.",
           "credit_bonus_tiers": "Iga aste peab nõudma rohkem raha ja andma suurema protsendi (1 kuni 500) kui eelmine. Kuni 10 astet.",
           "store_sale_dates": "Allahindlus peab lõppema pärast algust.",
@@ -7191,6 +7222,8 @@
         "fees_fixedCurrency": "Fikseeritud summa valuuta",
         "fees_shopCurrency": "Poe valuuta ({currency})",
         "fees_conversionHelp": "Muus valuutas fikseeritud summa teisendatakse kassas saidi vahetuskurssidega. Kui kurssi pole, ei saa makseviisi kasutada enne, kui see olemas on.",
+        "fees_minimum": "Väikseim makse ({currency})",
+        "fees_minimumHelp": "Sellest summast väiksemat tellimust või laadimist ei saa selle makseviisiga tasuda. 0 tähendab, et piiri pole.",
         "fees_save": "Salvesta",
         "fees_saved": "Maksetasu salvestati",
         "fees_saveFailed": "Maksetasu ei õnnestunud salvestada",
@@ -7201,6 +7234,7 @@
         "amountPaid": "Makstud summa",
         "paymentFeeTerms": "Tasu: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Praegu pole saadaval",
+        "paymentMethodMinimum": "Maksetele alates {amount}",
         "taxLabel_tax": "Maks",
         "taxLabel_vat": "Käibemaks",
         "taxLabel_gst": "GST",
@@ -7388,7 +7422,9 @@
         "adm_variantRemove": "Eemalda variant",
         "adm_variantRemoveConfirm": "Kas eemaldada see variant? Juba ostetud variant jääb tellimusse ja lülitatakse ainult välja.",
         "adm_variantMoveUp": "Liiguta üles",
-        "adm_variantMoveDown": "Liiguta alla"
+        "adm_variantMoveDown": "Liiguta alla",
+        "taxReason_paidFromBalance": "Makstud krediidijäägist: maks arvestati krediitide ostmisel",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Ostukorv",
@@ -8079,6 +8115,7 @@
           "chest_recipient_refuses_gifts": "Ce membre n’accepte pas les cadeaux.",
           "chest_gift_to_self": "C’est votre propre coffre.",
           "fee_rate_unavailable": "Ce moyen de paiement n'est pas utilisable pour le moment : ses frais ne peuvent pas être convertis dans cette devise. Choisissez un autre moyen ou réessayez plus tard.",
+          "payment_below_minimum": "Ce moyen de paiement n'accepte que des montants plus élevés. Complétez votre commande ou choisissez un autre moyen.",
           "credit_bonus_dates": "La campagne doit se terminer après son début.",
           "credit_bonus_tiers": "Chaque palier doit demander plus d'argent et donner un pourcentage plus élevé (1 à 500) que le précédent. 10 paliers au plus.",
           "store_sale_dates": "Les soldes doivent se terminer après leur début.",
@@ -8279,6 +8316,8 @@
         "fees_fixedCurrency": "Devise du montant fixe",
         "fees_shopCurrency": "Devise de la boutique ({currency})",
         "fees_conversionHelp": "Un montant fixe dans une autre devise est converti au paiement avec les taux de change du site. Sans taux, le moyen n'est pas utilisable tant qu'il n'y en a pas.",
+        "fees_minimum": "Paiement minimal ({currency})",
+        "fees_minimumHelp": "Une commande ou une recharge inférieure à ce montant ne peut pas être payée avec ce moyen. 0 signifie aucune limite.",
         "fees_save": "Enregistrer",
         "fees_saved": "Frais de paiement enregistrés",
         "fees_saveFailed": "Les frais de paiement n'ont pas pu être enregistrés",
@@ -8289,6 +8328,7 @@
         "amountPaid": "Montant payé",
         "paymentFeeTerms": "Frais : {percent} % + {fixed}",
         "paymentMethodUnavailable": "Indisponible pour le moment",
+        "paymentMethodMinimum": "Pour les paiements de {amount} ou plus",
         "taxLabel_tax": "Taxe",
         "taxLabel_vat": "TVA",
         "taxLabel_gst": "GST",
@@ -8476,7 +8516,9 @@
         "adm_variantRemove": "Retirer la variante",
         "adm_variantRemoveConfirm": "Retirer cette variante ? Une variante déjà achetée reste dans la commande et est seulement désactivée.",
         "adm_variantMoveUp": "Monter",
-        "adm_variantMoveDown": "Descendre"
+        "adm_variantMoveDown": "Descendre",
+        "taxReason_paidFromBalance": "Payé avec le solde de crédits : la taxe a été facturée à l'achat des crédits",
+        "tup_taxLine": "{label} : {amount}"
       },
       "cart": {
         "title": "Panier",
@@ -9167,6 +9209,7 @@
           "chest_recipient_refuses_gifts": "Quel membro non accetta regali.",
           "chest_gift_to_self": "È il tuo baule.",
           "fee_rate_unavailable": "Questo metodo di pagamento non può essere usato ora: la sua commissione non può essere convertita in questa valuta. Scegli un altro metodo o riprova più tardi.",
+          "payment_below_minimum": "Questo metodo di pagamento accetta solo importi più alti. Aggiungi qualcosa all'ordine o scegli un altro metodo.",
           "credit_bonus_dates": "La campagna deve finire dopo l'inizio.",
           "credit_bonus_tiers": "Ogni livello deve chiedere più denaro e dare una percentuale più alta (da 1 a 500) del precedente. Al massimo 10 livelli.",
           "store_sale_dates": "I saldi devono finire dopo l'inizio.",
@@ -9367,6 +9410,8 @@
         "fees_fixedCurrency": "Valuta dell'importo fisso",
         "fees_shopCurrency": "Valuta del negozio ({currency})",
         "fees_conversionHelp": "Un importo fisso in un'altra valuta viene convertito al checkout con i tassi di cambio del sito. Senza tasso, il metodo non è utilizzabile finché non ce n'è uno.",
+        "fees_minimum": "Pagamento minimo ({currency})",
+        "fees_minimumHelp": "Un ordine o una ricarica sotto questo importo non può essere pagato con questo metodo. 0 significa nessun limite.",
         "fees_save": "Salva",
         "fees_saved": "Commissione di pagamento salvata",
         "fees_saveFailed": "Impossibile salvare la commissione di pagamento",
@@ -9377,6 +9422,7 @@
         "amountPaid": "Importo pagato",
         "paymentFeeTerms": "Commissione: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Non disponibile al momento",
+        "paymentMethodMinimum": "Per pagamenti da {amount} in su",
         "taxLabel_tax": "Imposta",
         "taxLabel_vat": "IVA",
         "taxLabel_gst": "GST",
@@ -9564,7 +9610,9 @@
         "adm_variantRemove": "Rimuovi variante",
         "adm_variantRemoveConfirm": "Rimuovere questa variante? Una variante già acquistata resta nell'ordine e viene solo disattivata.",
         "adm_variantMoveUp": "Sposta su",
-        "adm_variantMoveDown": "Sposta giù"
+        "adm_variantMoveDown": "Sposta giù",
+        "taxReason_paidFromBalance": "Pagato con il saldo crediti: l'imposta è stata applicata all'acquisto dei crediti",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrello",
@@ -10255,6 +10303,7 @@
           "chest_recipient_refuses_gifts": "Ten członek nie przyjmuje prezentów.",
           "chest_gift_to_self": "To twoja własna skrzynia.",
           "fee_rate_unavailable": "Tej metody płatności nie można teraz użyć: jej opłaty nie da się przeliczyć na tę walutę. Wybierz inną metodę lub spróbuj później.",
+          "payment_below_minimum": "Ta metoda płatności przyjmuje tylko większe kwoty. Dodaj coś do zamówienia lub wybierz inną metodę.",
           "credit_bonus_dates": "Kampania musi kończyć się po rozpoczęciu.",
           "credit_bonus_tiers": "Każdy próg musi wymagać więcej pieniędzy i dawać wyższy procent (1 do 500) niż poprzedni. Najwyżej 10 progów.",
           "store_sale_dates": "Wyprzedaż musi kończyć się po swoim początku.",
@@ -10455,6 +10504,8 @@
         "fees_fixedCurrency": "Waluta stałej kwoty",
         "fees_shopCurrency": "Waluta sklepu ({currency})",
         "fees_conversionHelp": "Stała kwota w innej walucie jest przeliczana w kasie według kursów strony. Bez kursu metody nie można użyć, dopóki się nie pojawi.",
+        "fees_minimum": "Najmniejsza płatność ({currency})",
+        "fees_minimumHelp": "Zamówienia ani doładowania poniżej tej kwoty nie można opłacić tą metodą. 0 oznacza brak limitu.",
         "fees_save": "Zapisz",
         "fees_saved": "Zapisano opłatę za płatność",
         "fees_saveFailed": "Nie udało się zapisać opłaty za płatność",
@@ -10465,6 +10516,7 @@
         "amountPaid": "Zapłacona kwota",
         "paymentFeeTerms": "Opłata: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Teraz niedostępna",
+        "paymentMethodMinimum": "Dla płatności od {amount}",
         "taxLabel_tax": "Podatek",
         "taxLabel_vat": "VAT",
         "taxLabel_gst": "GST",
@@ -10652,7 +10704,9 @@
         "adm_variantRemove": "Usuń wariant",
         "adm_variantRemoveConfirm": "Usunąć ten wariant? Wariant, który ktoś już kupił, zostaje w jego zamówieniu i jest tylko wyłączany.",
         "adm_variantMoveUp": "Przesuń w górę",
-        "adm_variantMoveDown": "Przesuń w dół"
+        "adm_variantMoveDown": "Przesuń w dół",
+        "taxReason_paidFromBalance": "Opłacono z salda kredytów: podatek naliczono przy zakupie kredytów",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Koszyk",
@@ -11343,6 +11397,7 @@
           "chest_recipient_refuses_gifts": "Esse membro não aceita presentes.",
           "chest_gift_to_self": "Esse é o seu próprio baú.",
           "fee_rate_unavailable": "Esse método de pagamento não pode ser usado agora: a sua taxa não pode ser convertida para esta moeda. Escolha outro método ou tente mais tarde.",
+          "payment_below_minimum": "Este método de pagamento só aceita valores mais altos. Acrescente algo à encomenda ou escolha outro método.",
           "credit_bonus_dates": "A campanha tem de terminar depois de começar.",
           "credit_bonus_tiers": "Cada escalão tem de pedir mais dinheiro e dar uma percentagem maior (1 a 500) do que o anterior. Até 10 escalões.",
           "store_sale_dates": "A promoção deve terminar depois de começar.",
@@ -11543,6 +11598,8 @@
         "fees_fixedCurrency": "Moeda do valor fixo",
         "fees_shopCurrency": "Moeda da loja ({currency})",
         "fees_conversionHelp": "Um valor fixo noutra moeda é convertido no checkout com as taxas de câmbio do site. Sem taxa de câmbio, o método não pode ser usado até haver uma.",
+        "fees_minimum": "Pagamento mínimo ({currency})",
+        "fees_minimumHelp": "Uma encomenda ou um carregamento abaixo deste valor não pode ser pago com este método. 0 significa sem limite.",
         "fees_save": "Guardar",
         "fees_saved": "Taxa de pagamento guardada",
         "fees_saveFailed": "Não foi possível guardar a taxa de pagamento",
@@ -11553,6 +11610,7 @@
         "amountPaid": "Valor pago",
         "paymentFeeTerms": "Taxa: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Indisponível de momento",
+        "paymentMethodMinimum": "Para pagamentos de {amount} ou mais",
         "taxLabel_tax": "Imposto",
         "taxLabel_vat": "IVA",
         "taxLabel_gst": "GST",
@@ -11740,7 +11798,9 @@
         "adm_variantRemove": "Remover variante",
         "adm_variantRemoveConfirm": "Remover esta variante? Uma variante que alguém já comprou fica na encomenda e é apenas desativada.",
         "adm_variantMoveUp": "Mover para cima",
-        "adm_variantMoveDown": "Mover para baixo"
+        "adm_variantMoveDown": "Mover para baixo",
+        "taxReason_paidFromBalance": "Pago com o saldo de créditos: o imposto foi cobrado na compra dos créditos",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrinho de compras",
@@ -12431,6 +12491,7 @@
           "chest_recipient_refuses_gifts": "Этот участник не принимает подарки.",
           "chest_gift_to_self": "Это ваш собственный сундук.",
           "fee_rate_unavailable": "Этот способ оплаты сейчас недоступен: его комиссию нельзя пересчитать в эту валюту. Выберите другой способ или попробуйте позже.",
+          "payment_below_minimum": "Этот способ оплаты принимает только более крупные суммы. Добавьте что-нибудь в заказ или выберите другой способ.",
           "credit_bonus_dates": "Акция должна заканчиваться после начала.",
           "credit_bonus_tiers": "Каждый уровень должен требовать больше денег и давать больший процент (от 1 до 500), чем предыдущий. Не более 10 уровней.",
           "store_sale_dates": "Распродажа должна заканчиваться после начала.",
@@ -12631,6 +12692,8 @@
         "fees_fixedCurrency": "Валюта фиксированной суммы",
         "fees_shopCurrency": "Валюта магазина ({currency})",
         "fees_conversionHelp": "Фиксированная сумма в другой валюте пересчитывается при оплате по курсам сайта. Если курса нет, способ нельзя использовать, пока он не появится.",
+        "fees_minimum": "Минимальный платёж ({currency})",
+        "fees_minimumHelp": "Заказ или пополнение меньше этой суммы нельзя оплатить этим способом. 0 означает отсутствие ограничения.",
         "fees_save": "Сохранить",
         "fees_saved": "Платёжная комиссия сохранена",
         "fees_saveFailed": "Не удалось сохранить платёжную комиссию",
@@ -12641,6 +12704,7 @@
         "amountPaid": "Оплачено",
         "paymentFeeTerms": "Комиссия: {percent}% + {fixed}",
         "paymentMethodUnavailable": "Сейчас недоступно",
+        "paymentMethodMinimum": "Для платежей от {amount}",
         "taxLabel_tax": "Налог",
         "taxLabel_vat": "НДС",
         "taxLabel_gst": "GST",
@@ -12828,7 +12892,9 @@
         "adm_variantRemove": "Удалить вариант",
         "adm_variantRemoveConfirm": "Удалить этот вариант? Уже купленный вариант остаётся в заказе и только отключается.",
         "adm_variantMoveUp": "Вверх",
-        "adm_variantMoveDown": "Вниз"
+        "adm_variantMoveDown": "Вниз",
+        "taxReason_paidFromBalance": "Оплачено с баланса кредитов: налог был взят при покупке кредитов",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Корзина",
@@ -13519,6 +13585,7 @@
           "chest_recipient_refuses_gifts": "该成员不接受礼物。",
           "chest_gift_to_self": "这是你自己的箱子。",
           "fee_rate_unavailable": "该支付方式目前无法使用：其手续费无法换算为此货币。请选择其他方式或稍后再试。",
+          "payment_below_minimum": "该支付方式仅接受更高的金额。请增加订单内容或选择其他方式。",
           "credit_bonus_dates": "活动的结束时间必须晚于开始时间。",
           "credit_bonus_tiers": "每个档位要求的金额和给出的百分比（1 至 500）都必须高于上一个档位。最多 10 个档位。",
           "store_sale_dates": "促销的结束时间必须晚于开始时间。",
@@ -13719,6 +13786,8 @@
         "fees_fixedCurrency": "固定金额的货币",
         "fees_shopCurrency": "商店货币（{currency}）",
         "fees_conversionHelp": "以其他货币计的固定金额会在结账时按网站汇率换算。没有汇率时，该方式在有汇率之前无法使用。",
+        "fees_minimum": "最低付款金额（{currency}）",
+        "fees_minimumHelp": "低于此金额的订单或充值无法使用该方式支付。0 表示不设限制。",
         "fees_save": "保存",
         "fees_saved": "支付手续费已保存",
         "fees_saveFailed": "无法保存支付手续费",
@@ -13729,6 +13798,7 @@
         "amountPaid": "已付金额",
         "paymentFeeTerms": "手续费：{percent}% + {fixed}",
         "paymentMethodUnavailable": "目前不可用",
+        "paymentMethodMinimum": "适用于 {amount} 及以上的付款",
         "taxLabel_tax": "税",
         "taxLabel_vat": "增值税",
         "taxLabel_gst": "商品及服务税",
@@ -13916,7 +13986,9 @@
         "adm_variantRemove": "删除规格",
         "adm_variantRemoveConfirm": "删除此规格？已被购买的规格会保留在订单中，只会被停用。",
         "adm_variantMoveUp": "上移",
-        "adm_variantMoveDown": "下移"
+        "adm_variantMoveDown": "下移",
+        "taxReason_paidFromBalance": "使用积分余额支付：税款已在购买积分时收取",
+        "tup_taxLine": "{label}：{amount}"
       },
       "cart": {
         "title": "购物车",

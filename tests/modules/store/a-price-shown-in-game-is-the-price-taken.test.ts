@@ -168,7 +168,9 @@ describe("a price quoted in game", () => {
 });
 
 describe("tax on a purchase made in game", () => {
-    it("is what a tax module answers for a buyer it knows nothing about, as the site would charge", async () => {
+    // A game sells for credits, and the balance was taxed when a gateway took
+    // the money for it: see `an-order-paid-from-the-balance-carries-no-tax.test.ts`.
+    it("is none, whatever a tax module answers, and the order says the balance paid", async () => {
         taxModule.current = {
             rate: 10,
             included: false,
@@ -177,10 +179,10 @@ describe("tax on a purchase made in game", () => {
             reason: "standard",
             evidence: null,
         };
-        await expect(quoteWithCredits(ask)).resolves.toEqual({ ok: true, each: 5, total: 5.5 });
+        await expect(quoteWithCredits(ask)).resolves.toEqual({ ok: true, each: 5, total: 5 });
         await purchaseWithCredits(buy);
-        expect(charged).toBe(5.5);
+        expect(charged).toBe(5);
         expect(taxAsked.at(-1)).toMatchObject({ channel: "game", billing: null, ip: null });
-        expect(kept?.tax).toMatchObject({ rate: 10, label: { kind: "preset", id: "gst" }, reason: "standard" });
+        expect(kept?.tax).toMatchObject({ rate: 0, label: { kind: "preset", id: "gst" }, reason: "paid_from_balance" });
     });
 });

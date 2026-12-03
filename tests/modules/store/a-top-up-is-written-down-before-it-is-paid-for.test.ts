@@ -12,6 +12,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
 
 const db = {
     setting: { findUnique: vi.fn(async () => ({ value: "USD" })) },
@@ -37,6 +38,7 @@ vi.mock("@/core/sdk/server", () => ({
     moduleSettings: vi.fn(async () => ({ creditsPricePerUnit: 0.01 })),
     rateLimitForRole: vi.fn(async () => ({ success: true })),
     readJsonBody: vi.fn(async (request: Request) => request.json()),
+    getClientIP: () => "unknown",
 }));
 vi.mock("@/core/sdk/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "user-1", role: "member" } })) }));
 
@@ -79,6 +81,10 @@ describe("buying credits", () => {
                     userId: "user-1",
                     credits: 1200,
                     amount: 9.99,
+                    // This shop charges no tax, and the row says so.
+                    tax: 0,
+                    taxRecord: expect.objectContaining({ rate: 0, reason: "exempt" }),
+                    billingDetails: Prisma.JsonNull,
                     fee: 0,
                     currency: "USD",
                     provider: "iyzico",

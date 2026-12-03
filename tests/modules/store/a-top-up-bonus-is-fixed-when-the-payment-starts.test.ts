@@ -51,6 +51,7 @@ vi.mock("@/core/sdk/server", () => ({
     moduleSettings: vi.fn(async () => ({ creditsPricePerUnit: 0.01 })),
     rateLimitForRole: vi.fn(async () => ({ success: true })),
     readJsonBody: vi.fn(async (request: Request) => request.json()),
+    getClientIP: () => "unknown",
     siteTimeZone: vi.fn(async () => "UTC"),
 }));
 vi.mock("@/core/sdk/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "user-1", role: "member" } })) }));

@@ -51,6 +51,8 @@ export async function GET(request: NextRequest) {
                 credits: true,
                 bonusCredits: true,
                 amount: true,
+                tax: true,
+                taxRecord: true,
                 fee: true,
                 currency: true,
                 provider: true,
@@ -67,7 +69,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     return NextResponse.json({
-        topUps: rows.map((row) => ({ ...row, amount: Number(row.amount), fee: Number(row.fee) })),
+        topUps: rows.map((row) => ({ ...row, amount: Number(row.amount), tax: Number(row.tax), fee: Number(row.fee) })),
         providers: providers.map((row) => row.provider),
         page,
         limit,

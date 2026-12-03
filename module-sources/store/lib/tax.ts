@@ -14,7 +14,15 @@
 
 const COUNTRY = /^[A-Z]{2}$/;
 const PRESETS: readonly StoreTaxLabelPreset[] = ["tax", "vat", "gst", "sales_tax"];
-const REASONS: readonly StoreTaxReason[] = ["standard", "domestic", "destination", "export", "reverse_charge", "exempt"];
+const REASONS: readonly StoreTaxReason[] = [
+    "standard",
+    "domestic",
+    "destination",
+    "export",
+    "reverse_charge",
+    "exempt",
+    "paid_from_balance",
+];
 const MAX_LABEL = 40;
 
 /**
@@ -43,6 +51,21 @@ export function storeTaxAnswer(settings: { taxRate: number; taxIncluded: boolean
         reason: rate === 0 ? "exempt" : "standard",
         evidence: null,
     };
+}
+
+/**
+ * The answer for a sale paid from the credit balance: no tax, and a reason
+ * that says so.
+ *
+ * Tax is charged where money is collected. The money behind a balance was
+ * collected by a gateway when the credits were loaded, and taxed there, so
+ * taxing the order as well asked a member who loaded 100 for 120 when they
+ * picked a 100-credit product. The name and the country are kept from what was
+ * answered, so the order still says where the buyer was.
+ * `an-order-paid-from-the-balance-carries-no-tax.test.ts` holds it.
+ */
+export function balanceTaxAnswer(answer: StoreTaxAnswer): StoreTaxAnswer {
+    return { ...answer, rate: 0, included: false, reason: "paid_from_balance" };
 }
 
 function clampRate(value: unknown): number {
@@ -110,8 +133,8 @@ export function processorTaxLine(answer: Pick<StoreTaxAnswer, "label" | "rate">)
 }
 
 /**
- * What the order keeps: enough to name the line on every screen that shows
- * it, and for an invoice to say why a sale carries the tax it does.
+ * What an order or a top-up keeps: enough to name the line on every screen
+ * that shows it, and for an invoice to say why a sale carries the tax it does.
  */
 export function taxRecord(answer: StoreTaxAnswer): StoreTaxRecord {
     return {
@@ -165,6 +188,7 @@ const REASON_KEYS: Record<StoreTaxReason, string> = {
     export: "taxReason_export",
     reverse_charge: "taxReason_reverseCharge",
     exempt: "taxReason_exempt",
+    paid_from_balance: "taxReason_paidFromBalance",
 };
 
 /**
