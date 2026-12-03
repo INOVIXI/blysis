@@ -2,7 +2,7 @@
   "id": "store",
   "name": "Store Module",
   "description": "Complete e-commerce functionality with products, categories, cart and orders",
-  "version": "2.58.0",
+  "version": "2.59.0",
   "coreVersion": "^5.44.0",
   "category": "commerce",
   "author": "Blysis Team",
@@ -241,14 +241,14 @@
       "max": 100,
       "step": 0.01,
       "label": "Tax rate (%)",
-      "description": "Zero switches tax off. Applied after any discount. Not used while a tax module is installed."
+      "description": "Zero switches tax off. Charged on a payment a gateway takes, a credit top-up included, after any discount. An order paid from the credit balance carries none. Not used while a tax module is installed."
     },
     {
       "key": "taxIncluded",
       "type": "boolean",
       "default": false,
       "label": "Prices already include tax",
-      "description": "On, the shown price is what the customer pays and holds the tax. Off, tax is added at checkout. Not used while a tax module is installed."
+      "description": "On, the shown price is what the customer pays and holds the tax. Off, tax is added when a gateway takes the payment. Not used while a tax module is installed."
     },
     {
       "key": "thankYouCouponEnabled",
@@ -1952,7 +1952,9 @@
         "adm_variantRemove": "Remove variant",
         "adm_variantRemoveConfirm": "Remove this variant? A variant somebody already bought stays in their order and is only switched off.",
         "adm_variantMoveUp": "Move up",
-        "adm_variantMoveDown": "Move down"
+        "adm_variantMoveDown": "Move down",
+        "taxReason_paidFromBalance": "Paid from the credit balance: the tax was charged when the credits were bought",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Shopping Cart",
@@ -3044,7 +3046,9 @@
         "adm_variantRemove": "Seçeneği kaldır",
         "adm_variantRemoveConfirm": "Bu seçenek kaldırılsın mı? Daha önce satın alınmış bir seçenek siparişte kalır ve yalnızca satıştan kalkar.",
         "adm_variantMoveUp": "Yukarı taşı",
-        "adm_variantMoveDown": "Aşağı taşı"
+        "adm_variantMoveDown": "Aşağı taşı",
+        "taxReason_paidFromBalance": "Kredi bakiyesinden ödendi: vergi, krediler satın alınırken alındı",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Alışveriş Sepeti",
@@ -4136,7 +4140,9 @@
         "adm_variantRemove": "Variantı sil",
         "adm_variantRemoveConfirm": "Bu variant silinsin? Artıq alınmış variant sifarişdə qalır və yalnız satışdan çıxarılır.",
         "adm_variantMoveUp": "Yuxarı köçür",
-        "adm_variantMoveDown": "Aşağı köçür"
+        "adm_variantMoveDown": "Aşağı köçür",
+        "taxReason_paidFromBalance": "Kredit balansından ödənilib: vergi kreditlər alınarkən tutulub",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Alış-veriş səbəti",
@@ -5228,7 +5234,9 @@
         "adm_variantRemove": "Variante entfernen",
         "adm_variantRemoveConfirm": "Diese Variante entfernen? Eine bereits gekaufte Variante bleibt in der Bestellung und wird nur abgeschaltet.",
         "adm_variantMoveUp": "Nach oben",
-        "adm_variantMoveDown": "Nach unten"
+        "adm_variantMoveDown": "Nach unten",
+        "taxReason_paidFromBalance": "Aus dem Guthaben bezahlt: Die Steuer wurde beim Kauf der Credits berechnet",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Warenkorb",
@@ -6320,7 +6328,9 @@
         "adm_variantRemove": "Quitar variante",
         "adm_variantRemoveConfirm": "¿Quitar esta variante? Una variante que alguien ya compró sigue en su pedido y solo se desactiva.",
         "adm_variantMoveUp": "Subir",
-        "adm_variantMoveDown": "Bajar"
+        "adm_variantMoveDown": "Bajar",
+        "taxReason_paidFromBalance": "Pagado con el saldo de créditos: el impuesto se cobró al comprar los créditos",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrito de compra",
@@ -7412,7 +7422,9 @@
         "adm_variantRemove": "Eemalda variant",
         "adm_variantRemoveConfirm": "Kas eemaldada see variant? Juba ostetud variant jääb tellimusse ja lülitatakse ainult välja.",
         "adm_variantMoveUp": "Liiguta üles",
-        "adm_variantMoveDown": "Liiguta alla"
+        "adm_variantMoveDown": "Liiguta alla",
+        "taxReason_paidFromBalance": "Makstud krediidijäägist: maks arvestati krediitide ostmisel",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Ostukorv",
@@ -8504,7 +8516,9 @@
         "adm_variantRemove": "Retirer la variante",
         "adm_variantRemoveConfirm": "Retirer cette variante ? Une variante déjà achetée reste dans la commande et est seulement désactivée.",
         "adm_variantMoveUp": "Monter",
-        "adm_variantMoveDown": "Descendre"
+        "adm_variantMoveDown": "Descendre",
+        "taxReason_paidFromBalance": "Payé avec le solde de crédits : la taxe a été facturée à l'achat des crédits",
+        "tup_taxLine": "{label} : {amount}"
       },
       "cart": {
         "title": "Panier",
@@ -9596,7 +9610,9 @@
         "adm_variantRemove": "Rimuovi variante",
         "adm_variantRemoveConfirm": "Rimuovere questa variante? Una variante già acquistata resta nell'ordine e viene solo disattivata.",
         "adm_variantMoveUp": "Sposta su",
-        "adm_variantMoveDown": "Sposta giù"
+        "adm_variantMoveDown": "Sposta giù",
+        "taxReason_paidFromBalance": "Pagato con il saldo crediti: l'imposta è stata applicata all'acquisto dei crediti",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrello",
@@ -10688,7 +10704,9 @@
         "adm_variantRemove": "Usuń wariant",
         "adm_variantRemoveConfirm": "Usunąć ten wariant? Wariant, który ktoś już kupił, zostaje w jego zamówieniu i jest tylko wyłączany.",
         "adm_variantMoveUp": "Przesuń w górę",
-        "adm_variantMoveDown": "Przesuń w dół"
+        "adm_variantMoveDown": "Przesuń w dół",
+        "taxReason_paidFromBalance": "Opłacono z salda kredytów: podatek naliczono przy zakupie kredytów",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Koszyk",
@@ -11780,7 +11798,9 @@
         "adm_variantRemove": "Remover variante",
         "adm_variantRemoveConfirm": "Remover esta variante? Uma variante que alguém já comprou fica na encomenda e é apenas desativada.",
         "adm_variantMoveUp": "Mover para cima",
-        "adm_variantMoveDown": "Mover para baixo"
+        "adm_variantMoveDown": "Mover para baixo",
+        "taxReason_paidFromBalance": "Pago com o saldo de créditos: o imposto foi cobrado na compra dos créditos",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Carrinho de compras",
@@ -12872,7 +12892,9 @@
         "adm_variantRemove": "Удалить вариант",
         "adm_variantRemoveConfirm": "Удалить этот вариант? Уже купленный вариант остаётся в заказе и только отключается.",
         "adm_variantMoveUp": "Вверх",
-        "adm_variantMoveDown": "Вниз"
+        "adm_variantMoveDown": "Вниз",
+        "taxReason_paidFromBalance": "Оплачено с баланса кредитов: налог был взят при покупке кредитов",
+        "tup_taxLine": "{label}: {amount}"
       },
       "cart": {
         "title": "Корзина",
@@ -13964,7 +13986,9 @@
         "adm_variantRemove": "删除规格",
         "adm_variantRemoveConfirm": "删除此规格？已被购买的规格会保留在订单中，只会被停用。",
         "adm_variantMoveUp": "上移",
-        "adm_variantMoveDown": "下移"
+        "adm_variantMoveDown": "下移",
+        "taxReason_paidFromBalance": "使用积分余额支付：税款已在购买积分时收取",
+        "tup_taxLine": "{label}：{amount}"
       },
       "cart": {
         "title": "购物车",

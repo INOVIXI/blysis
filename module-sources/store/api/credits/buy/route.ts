@@ -5,16 +5,29 @@
  * gateway the buyer picked to take the money. What comes back is a redirect,
  * and the credits are granted only when that gateway reports the payment
  * settled - never here.
+ *
+ * This is where a balance is taxed. Tax is charged on the payment a gateway
+ * takes, so a top-up carries it and the order later paid from the balance
+ * carries none. It is worked out in the order the checkout uses: the tax,
+ * then the method's minimum against the taxed total, then the method's fee
+ * grossed up on that total. The credits sold stay what the price bought:
+ * neither the tax nor the fee becomes a credit. See
+ * `tests/modules/store/a-top-up-is-taxed-where-the-money-is-taken.test.ts`.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { log, moduleSettings, prisma, rateLimitForRole, readJsonBody } from "@/core/sdk/server";
+import { Prisma } from "@prisma/client";
+import { applyFiltersAsync } from "@/core/sdk";
+import { getClientIP, log, moduleSettings, prisma, rateLimitForRole, readJsonBody } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { z } from "zod";
 import { startPaymentSession, isPaymentProviderAvailable, listPaymentProviders } from "../../../lib/payments";
 import { resolveCurrency } from "../../../lib/currency";
 import { buyableNow, packageSnapshot } from "../../../lib/credit-packages";
 import { minimumNotReached, paymentFeeFor } from "../../../lib/payment-fee-server";
-import { grossUpForFee } from "../../../lib/pricing";
+import { computeTotals, grossUpForFee } from "../../../lib/pricing";
+import { billingRefusal, normaliseBilling, type BillingDetails } from "../../../lib/billing";
+import { processorTaxLine, taxRecord } from "../../../lib/tax";
+import { headerReader, resolveTax } from "../../../lib/tax-server";
 import { bestBonus } from "../../../lib/credit-bonus";
 import { runningBonusCampaigns } from "../../../lib/credit-bonus-server";
 import { MIN_CHARGE, quoteTopUp, readTopUpLimits, type TopUpSettings } from "../../../lib/credit-top-up-quote";
@@ -30,6 +43,16 @@ const buyCreditsSchema = z.object({
     /** Or a package, which decides both numbers itself. */
     packageId: z.string().min(1).max(64).optional(),
     provider: z.string().min(1).max(32).optional(),
+    /** Who to make the invoice out to, as the checkout takes it. */
+    billingDetails: z.object({
+        kind: z.enum(["individual", "company"]),
+        name: z.string().max(200),
+        taxNumber: z.string().max(40),
+        taxOffice: z.string().max(120),
+        address: z.string().max(300),
+        city: z.string().max(120),
+        country: z.string().max(60),
+    }).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -68,7 +91,9 @@ export async function POST(request: NextRequest) {
         // transfer confirmed by hand - and an operator editing the package in
         // between must not change what somebody already bought.
         let amount: number;
-        let totalAmount: number;
+        // The price of the credits, before any tax added on top and before
+        // the method's fee.
+        let price: number;
         // The credits a bonus campaign's percent is taken of: a package's own
         // `credits` without its fixed bonus, so no bonus is paid on a bonus.
         let baseCredits: number;
@@ -76,7 +101,7 @@ export async function POST(request: NextRequest) {
         // Decided now and written on the row, never looked up at settlement:
         // a campaign that ends while the gateway is still settling must pay
         // what the buyer was shown. The tier is chosen by the price, before
-        // the method's fee, because the fee is not a purchase.
+        // the tax and the method's fee, because neither is a purchase.
         const startedAt = new Date();
         const campaigns = await runningBonusCampaigns(startedAt);
         let bonus: ReturnType<typeof bestBonus>;
@@ -93,18 +118,18 @@ export async function POST(request: NextRequest) {
             }
             const sold = packageSnapshot(pack);
             amount = sold.credits;
-            totalAmount = sold.price;
+            price = sold.price;
             baseCredits = pack.credits;
             description = sold.name;
             // A package is the operator's own offer, so the typed limits do
             // not apply to it; the gateway's floor does.
-            if (Math.round(totalAmount * 100) < Math.round(MIN_CHARGE * 100)) {
+            if (Math.round(price * 100) < Math.round(MIN_CHARGE * 100)) {
                 return NextResponse.json(
                     { error: "That amount is below the smallest top-up", code: "credit_top_up_below_min", min: MIN_CHARGE },
                     { status: 400 },
                 );
             }
-            bonus = bestBonus(campaigns, { paid: totalAmount, baseCredits }, startedAt);
+            bonus = bestBonus(campaigns, { paid: price, baseCredits }, startedAt);
         } else if (validation.data.amount) {
             // Priced, limited and given its bonus by `quoteTopUp`, the function
             // the buyer's screen previewed it with. The limits are money, so a
@@ -117,7 +142,7 @@ export async function POST(request: NextRequest) {
             }
             amount = quote.credits;
             baseCredits = quote.credits;
-            totalAmount = quote.paid;
+            price = quote.paid;
             description = `${amount} credits`;
             bonus = quote.bonus;
         } else {
@@ -141,7 +166,49 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const minimum = await minimumNotReached(method.id, totalAmount);
+        // ── Tax ──
+        // The question a gateway order asks, with the same evidence: the
+        // invoice form's country when one was sent, and the request's address.
+        const sentBilling = validation.data.billingDetails as BillingDetails | undefined;
+        const sentForTax = sentBilling ? normaliseBilling(sentBilling) : null;
+        const clientIp = getClientIP(request.headers);
+        const taxAnswer = await resolveTax({
+            channel: "checkout",
+            currency,
+            billing: sentForTax
+                ? { kind: sentForTax.kind, country: sentForTax.country, taxNumber: sentForTax.taxNumber }
+                : null,
+            ip: clientIp === "unknown" ? null : clientIp,
+            header: headerReader(request.headers),
+        });
+        const { tax, total } = computeTotals({
+            subtotal: price,
+            couponDiscount: 0,
+            creatorDiscount: 0,
+            taxRate: taxAnswer.rate,
+            taxIncluded: taxAnswer.included,
+        });
+
+        // Who the invoice is made out to, asked before the money moves, as
+        // the checkout asks it.
+        const needsBilling = await applyFiltersAsync("store.billing.required", false, {
+            currency,
+            total,
+            paidFromBalance: false,
+        });
+        const billingAnswer = billingRefusal(needsBilling, sentBilling);
+        if ("missing" in billingAnswer) {
+            return NextResponse.json(
+                {
+                    error: "Some invoice details are missing",
+                    code: "billing_details_missing",
+                    missing: billingAnswer.missing,
+                },
+                { status: 400 },
+            );
+        }
+
+        const minimum = await minimumNotReached(method.id, total);
         if (minimum !== null) {
             return NextResponse.json(
                 { error: "That payment method takes larger payments only.", code: "payment_below_minimum", minimum },
@@ -163,9 +230,14 @@ export async function POST(request: NextRequest) {
             );
         }
         const { charged, surcharge } = resolvedFee.fee
-            ? grossUpForFee(totalAmount, resolvedFee.fee)
-            : { charged: totalAmount, surcharge: 0 };
-        const lines = [{ name: description, quantity: 1, unitAmount: totalAmount }];
+            ? grossUpForFee(total, resolvedFee.fee)
+            : { charged: total, surcharge: 0 };
+        const lines = [{ name: description, quantity: 1, unitAmount: price }];
+        // Only when it is added on top: tax inside the price is inside the
+        // line above, and a second line would charge it twice.
+        if (tax > 0 && !taxAnswer.included) {
+            lines.push({ name: processorTaxLine(taxAnswer), quantity: 1, unitAmount: tax });
+        }
         // English, like the line an order carries: see the checkout route.
         if (surcharge > 0) lines.push({ name: "Payment processing fee", quantity: 1, unitAmount: surcharge });
 
@@ -181,7 +253,14 @@ export async function POST(request: NextRequest) {
             data: {
                 userId: session.user.id,
                 credits: amount,
-                amount: totalAmount,
+                amount: total,
+                tax,
+                // What was charged and why, as an order keeps it, for an
+                // invoice that has to name the tax or say why there is none.
+                taxRecord: taxRecord(taxAnswer) as unknown as Prisma.InputJsonObject,
+                billingDetails: billingAnswer.billing
+                    ? (billingAnswer.billing as unknown as Prisma.InputJsonValue)
+                    : Prisma.JsonNull,
                 fee: surcharge,
                 currency,
                 provider,

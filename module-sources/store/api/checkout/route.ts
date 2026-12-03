@@ -17,7 +17,7 @@ import { minimumNotReached, paymentFeeFor } from "../../lib/payment-fee-server";
 import { announceOrderCreated, announceOrderCompleted } from "../../lib/order-events";
 import { chestFieldsFor, recordedVariables } from "../../lib/chest";
 import { billingRefusal, normaliseBilling, type BillingDetails } from "../../lib/billing";
-import { processorTaxLine, taxRecord } from "../../lib/tax";
+import { balanceTaxAnswer, processorTaxLine, taxRecord } from "../../lib/tax";
 import { headerReader, resolveTax } from "../../lib/tax-server";
 import {
     computeOrderPricing,
@@ -211,12 +211,9 @@ export async function POST(request: NextRequest) {
         // opens the door. A subscription is refused too: it renews by charging
         // a gateway, which is the one thing this mode rules out.
         //
-        // Tax stays on the order, below, as it is in the normal mode. A balance
-        // spendable on anything in the shop is taxed when it is spent, on the
-        // thing bought, not when it is loaded; that also keeps one tax record
-        // per sale for an invoice. The payment method's fee is the opposite:
-        // it is charged on the top-up, where a gateway is used, and an order
-        // paid from the balance carries none.
+        // Tax and the payment method's fee are both charged on the top-up,
+        // where a gateway takes the money, and an order paid from the balance
+        // carries neither, in this mode and in the normal one.
         const { creditsOnlyStore } = await moduleSettings<{ creditsOnlyStore?: boolean }>("store");
         if (creditsOnlyStore === true) {
             if (isSubscriptionCheckout) {
@@ -421,7 +418,7 @@ export async function POST(request: NextRequest) {
         const currency = resolveCurrency(currSetting?.value as string).toLowerCase();
         const sentForTax = sentBilling ? normaliseBilling(sentBilling) : null;
         const clientIp = getClientIP(request.headers);
-        const taxAnswer = await resolveTax({
+        const askedTax = await resolveTax({
             channel: "checkout",
             currency: currency.toUpperCase(),
             billing: sentForTax
@@ -430,6 +427,11 @@ export async function POST(request: NextRequest) {
             ip: clientIp === "unknown" ? null : clientIp,
             header: headerReader(request.headers),
         });
+        // Charged where the money is collected: a gateway order carries the
+        // answer, and an order paid from the balance carries none, because the
+        // top-up that filled the balance already did.
+        const paidFromBalance = paymentMethod === "credits";
+        const taxAnswer = paidFromBalance ? balanceTaxAnswer(askedTax) : askedTax;
         const taxRate = taxAnswer.rate;
         const taxIncluded = taxAnswer.included;
         const orderMetadata = {
@@ -454,6 +456,7 @@ export async function POST(request: NextRequest) {
         const needsBilling = await applyFiltersAsync("store.billing.required", false, {
             currency: currency.toUpperCase(),
             total,
+            paidFromBalance,
         });
         const billingAnswer = billingRefusal(needsBilling, sentBilling);
         if ("missing" in billingAnswer) {
@@ -473,7 +476,7 @@ export async function POST(request: NextRequest) {
             : Prisma.JsonNull;
 
         // ── Credits payment ──
-        if (paymentMethod === "credits") {
+        if (paidFromBalance) {
             const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { creditBalance: true } });
             const balance = Number(user?.creditBalance || 0);
 

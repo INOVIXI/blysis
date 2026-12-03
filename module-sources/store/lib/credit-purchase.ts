@@ -5,7 +5,7 @@
  * It asks the questions checkout asks, with the same functions, so a price
  * shown in game is the price the site would take: whether the product is for
  * sale to this member right now, the per-person and per-period limits, the
- * fields it needs, a sale price, a bulk discount, an upgrade credit, tax. It
+ * fields it needs, a sale price, a bulk discount, an upgrade credit. It
  * leaves out what a game has no screen for: coupons, creator codes, and an
  * invoice address, which is why a site that has to invoice refuses here and
  * says so rather than issuing an invoice to nobody.
@@ -20,7 +20,7 @@ import { runningStoreSales } from "./store-sale-server";
 import { computeOrderPricing, computeTotals } from "./pricing";
 import { creditingPurchases, ownedRungsOn } from "./upgrade-credit-server";
 import { resolveCurrency } from "./currency";
-import { taxRecord } from "./tax";
+import { balanceTaxAnswer, taxRecord } from "./tax";
 import { NO_HEADERS, resolveTax } from "./tax-server";
 import { createCreditOrder, deliverPaidOrder, INSUFFICIENT_CREDITS, OUT_OF_STOCK } from "./credit-order";
 import { announceOrderCompleted, announceOrderCreated } from "./order-events";
@@ -104,7 +104,7 @@ interface PricedProduct {
 /**
  * What this member pays for this many, with every rule checkout applies that a
  * game can meet: the sale window, a running campaign, an upgrade credit for a lower rung they own,
- * a bulk discount for the quantity, tax. One function, so the price a game
+ * a bulk discount for the quantity. One function, so the price a game
  * quotes and the price a purchase takes cannot drift apart.
  */
 async function priceInGame(product: PricedProduct, quantity: number, ownerId: string, answers: Record<string, string>, now: Date) {
@@ -134,17 +134,22 @@ async function priceInGame(product: PricedProduct, quantity: number, ownerId: st
         variables: { [product.id]: answers },
     });
 
-    // The same question the checkout asks. A game has no invoice form and no
-    // visitor's request, so a tax module answers with whatever it charges a
-    // buyer it knows nothing about - its default, as the site's own would be.
+    // The same question the checkout asks, and the same answer it gives an
+    // order paid from the balance: a game sells for credits, which were taxed
+    // when a gateway took the money for them, so the purchase carries no tax
+    // and its record says why. A game has no invoice form and no visitor's
+    // request, so the name kept is the one a tax module gives a buyer it
+    // knows nothing about.
     const currSetting = await prisma.setting.findUnique({ where: { key: "default_currency" } });
-    const answer = await resolveTax({
-        channel: "game",
-        currency: resolveCurrency(currSetting?.value as string),
-        billing: null,
-        ip: null,
-        header: NO_HEADERS,
-    });
+    const answer = balanceTaxAnswer(
+        await resolveTax({
+            channel: "game",
+            currency: resolveCurrency(currSetting?.value as string),
+            billing: null,
+            ip: null,
+            header: NO_HEADERS,
+        }),
+    );
     const { totalDiscount, tax, total } = computeTotals({
         subtotal,
         couponDiscount: 0,
@@ -280,7 +285,7 @@ export async function purchaseWithCredits(request: CreditPurchaseRequest): Promi
     const currSetting = await prisma.setting.findUnique({ where: { key: "default_currency" } });
     const currency = resolveCurrency(currSetting?.value as string);
 
-    const needsBilling = await applyFiltersAsync("store.billing.required", false, { currency, total });
+    const needsBilling = await applyFiltersAsync("store.billing.required", false, { currency, total, paidFromBalance: true });
     if (needsBilling) return refuse("unavailable", { reason: "billing_required" });
 
     let order;

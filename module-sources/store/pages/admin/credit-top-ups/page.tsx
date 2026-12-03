@@ -12,12 +12,18 @@ import { Loader2 } from "lucide-react";
 import { dateLocaleTag, formatCurrency } from "@/core/sdk";
 import { Badge, Card, CardContent, ListControls, Pagination, useLocalDateTime, type BadgeTone } from "@/core/sdk/ui";
 import { AdminPageHeader, FilterChips } from "@/core/sdk/admin";
+import { readTaxRecord, taxLineText } from "../../../lib/tax";
 
 interface TopUpRow {
     id: string;
     credits: number;
     bonusCredits: number;
+    /** What was paid before the method's fee, tax included. */
     amount: number;
+    /** The part of `amount` that is tax. */
+    tax: number;
+    /** What the tax question answered, or null on a top-up from before top-ups carried tax. */
+    taxRecord: unknown;
     fee: number;
     currency: string;
     provider: string;
@@ -139,6 +145,14 @@ export default function CreditTopUpsPage() {
                                                 </td>
                                                 <td className="py-3 px-4 text-sm text-right tabular-nums">
                                                     {formatCurrency(row.amount + row.fee, row.currency, dateTag)}
+                                                    {row.tax > 0 && (
+                                                        <p className="text-xs text-muted-foreground">
+                                                            {t("tup_taxLine", {
+                                                                label: taxLineText(t, readTaxRecord({ tax: row.taxRecord })),
+                                                                amount: formatCurrency(row.tax, row.currency, dateTag),
+                                                            })}
+                                                        </p>
+                                                    )}
                                                     {row.fee > 0 && (
                                                         <p className="text-xs text-muted-foreground">
                                                             {t("tup_feeIncluded", { fee: formatCurrency(row.fee, row.currency, dateTag) })}

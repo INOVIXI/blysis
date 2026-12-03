@@ -10,6 +10,13 @@
  * the browser with the same settings and campaigns the route will read, so
  * "you pay X, you get N and B bonus" is what the payment starts with.
  *
+ * This is the payment a gateway takes, so it is the one that carries tax: the
+ * tax line and the amount to pay are drawn before the buyer presses anything,
+ * from `checkoutSummary`, the function the cart quotes an order with, and the
+ * invoice form is asked for where the server says something needs it. A cart
+ * that was short of credits links here with what is missing, and the amount
+ * starts from it.
+ *
  * A signed-out visitor is sent to sign in and brought back: a top-up belongs
  * to an account, and the form is no use before there is one.
  */
@@ -23,11 +30,14 @@ import { useRouter } from "@/core/sdk/navigation";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label, LoadFailed, RadioField, useSiteCurrency } from "@/core/sdk/ui";
 import { ArrangedClientPage } from "@/core/sdk/layout";
 import { dateLocaleTag, errorMessage } from "@/core/sdk";
+import type { BillingDetails } from "../../../lib/billing";
 import type { BonusCampaign } from "../../../lib/credit-bonus";
-import { creditsFor, quoteTopUp, type TopUpRefusal } from "../../../lib/credit-top-up-quote";
-import { grossUpForFee, type ProcessorFee } from "../../../lib/pricing";
+import { amountForCredits, creditsFor, quoteTopUp, type TopUpRefusal } from "../../../lib/credit-top-up-quote";
+import { checkoutSummary, type ProcessorFee } from "../../../lib/pricing";
 import { shortOfMinimum } from "../../../lib/payment-fee";
+import { taxLineText } from "../../../lib/tax";
 import { useCreditOptions } from "../../../lib/use-store-price";
+import { BillingFields, EMPTY_BILLING } from "../cart/BillingFields";
 import { CampaignBanner } from "./CampaignBanner";
 import { PackageCards, type CreditPackageOffer } from "./PackageCards";
 
@@ -44,13 +54,24 @@ interface PaymentProvider {
     minimum?: number | null;
 }
 
+/** The tax a top-up would carry, as `/store/payment-providers` answers it. */
+interface TopUpTax {
+    rate: number;
+    included: boolean;
+    label: StoreTaxLabel;
+    country: string | null;
+}
+
 export default function LoadCreditsPage() {
     const t = useTranslations("store");
     const commonT = useTranslations("common");
     const locale = useLocale();
     const router = useRouter();
     const { status } = useSession();
-    const outcome = useSearchParams()?.get("credits") ?? "";
+    const query = useSearchParams();
+    const outcome = query?.get("credits") ?? "";
+    // The credits a cart was short of, when its link brought the buyer here.
+    const needed = Number(query?.get("need") ?? "");
     const { format: money, code: currency } = useSiteCurrency();
     const [reloadKey, setReloadKey] = useState(0);
     const { options, failed: optionsFailed } = useCreditOptions(reloadKey);
@@ -62,6 +83,14 @@ export default function LoadCreditsPage() {
     const [balance, setBalance] = useState<number | null>(null);
     const [typed, setTyped] = useState("");
     const [buying, setBuying] = useState<string | null>(null);
+    // The tax this payment would carry, as the buy route will ask it. Null
+    // until the first answer, which charges nothing rather than guessing.
+    const [tax, setTax] = useState<TopUpTax | null>(null);
+    const [taxCountryKnown, setTaxCountryKnown] = useState(false);
+    const [billingRequired, setBillingRequired] = useState(false);
+    const [billing, setBilling] = useState<BillingDetails>(EMPTY_BILLING);
+    // Which boxes the endpoint named, so the form marks them.
+    const [billingMissing, setBillingMissing] = useState<string[]>([]);
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
@@ -72,22 +101,10 @@ export default function LoadCreditsPage() {
         if (status !== "authenticated") return;
         let cancelled = false;
         setPackagesFailed(false);
-        setProvidersFailed(false);
         fetch(`/api/v1/store/credit-packages?locale=${encodeURIComponent(locale)}`)
             .then((res) => { if (!res.ok) throw new Error("load failed"); return res.json(); })
             .then((data) => { if (!cancelled) setPackages(Array.isArray(data?.packages) ? data.packages : []); })
             .catch(() => { if (!cancelled) setPackagesFailed(true); });
-        // Unanswered is not "no payment methods": that sentence tells the
-        // buyer the shop cannot take money, which is not what happened.
-        fetch("/api/v1/store/payment-providers")
-            .then((res) => { if (!res.ok) throw new Error("load failed"); return res.json(); })
-            .then((data) => {
-                if (cancelled) return;
-                const usable = (Array.isArray(data?.providers) ? data.providers : []).filter((p: PaymentProvider) => !p.unavailable);
-                setProviders(usable);
-                setProvider((prev) => prev || usable[0]?.id || "");
-            })
-            .catch(() => { if (!cancelled) setProvidersFailed(true); });
         // The balance is a courtesy line; without it the form still works.
         fetch("/api/v1/credits")
             .then((res) => (res.ok ? res.json() : null))
@@ -95,6 +112,45 @@ export default function LoadCreditsPage() {
             .catch(() => undefined);
         return () => { cancelled = true; };
     }, [status, locale, reloadKey]);
+
+    // The gateways, and the tax and whether an invoice identity is needed,
+    // which may follow the buyer's country. Asked again when the invoice form
+    // names a country, a little after the last keystroke, as the cart does.
+    const billingCountry = /^[A-Za-z]{2}$/.test(billing.country) ? billing.country : "";
+    const billingTaxNumber = billing.kind === "company" ? billing.taxNumber : "";
+    useEffect(() => {
+        if (status !== "authenticated") return;
+        const asked = new URLSearchParams();
+        if (billingCountry) {
+            asked.set("country", billingCountry);
+            asked.set("kind", billing.kind);
+            if (billingTaxNumber) asked.set("taxNumber", billingTaxNumber);
+        }
+        // The answer for a country the buyer has already left must not land
+        // after the answer for the one they chose.
+        let cancelled = false;
+        setProvidersFailed(false);
+        const timer = setTimeout(() => {
+            // Unanswered is not "no payment methods": that sentence tells the
+            // buyer the shop cannot take money, which is not what happened.
+            fetch(`/api/v1/store/payment-providers${asked.size > 0 ? `?${asked}` : ""}`)
+                .then((res) => { if (!res.ok) throw new Error("load failed"); return res.json(); })
+                .then((data) => {
+                    if (cancelled) return;
+                    const usable = (Array.isArray(data?.providers) ? data.providers : []).filter((p: PaymentProvider) => !p.unavailable);
+                    setProviders(usable);
+                    setProvider((prev) => prev || usable[0]?.id || "");
+                    setBillingRequired(data?.billingRequired === true);
+                    if (data?.tax && typeof data.tax.rate === "number") setTax(data.tax as TopUpTax);
+                    setTaxCountryKnown(data?.taxCountryKnown === true);
+                })
+                .catch(() => { if (!cancelled) setProvidersFailed(true); });
+        }, billingCountry ? 300 : 0);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [status, reloadKey, billingCountry, billing.kind, billingTaxNumber]);
 
     // The countdown, and the moment a campaign stops being offered. Once a
     // minute is as fine as it is drawn.
@@ -104,6 +160,12 @@ export default function LoadCreditsPage() {
     }, []);
 
     const limits = options?.topUp ?? null;
+    // Once, when the limits arrive, and only into an empty box: what the
+    // buyer types afterwards is theirs.
+    useEffect(() => {
+        if (!limits || !(needed > 0)) return;
+        setTyped((prev) => prev || String(amountForCredits(needed, limits)));
+    }, [limits, needed]);
     const live = useMemo(
         () => (options?.bonusCampaigns ?? []).filter((campaign) => new Date(campaign.endsAt).getTime() > now),
         [options, now],
@@ -126,10 +188,22 @@ export default function LoadCreditsPage() {
     const quote = limits && typed.trim() !== "" && Number.isFinite(amount) && amount > 0
         ? quoteTopUp(creditsFor(amount, limits.pricePerUnit), limits, campaigns, new Date(now))
         : null;
-    const fee = (providers ?? []).find((p) => p.id === provider)?.fee ?? null;
-    const charge = quote && fee ? grossUpForFee(quote.paid, fee) : null;
     const pickedMethod = (providers ?? []).find((p) => p.id === provider);
-    const belowMethodMinimum = quote !== null && pickedMethod !== undefined && shortOfMinimum(pickedMethod, quote.paid) !== null;
+    // The tax first, then the method's fee grossed up on the taxed total, in
+    // the order the buy route works them out. A package is priced the same way.
+    const priced = (price: number) =>
+        checkoutSummary({
+            subtotal: price,
+            couponDiscount: 0,
+            creatorDiscount: 0,
+            taxRate: tax?.rate ?? 0,
+            taxIncluded: tax?.included ?? false,
+            fee: pickedMethod?.fee ?? null,
+        });
+    const charge = quote ? priced(quote.paid) : null;
+    // Against the taxed total before the fee, as the buy route compares it.
+    const belowMethodMinimum = charge !== null && pickedMethod !== undefined && shortOfMinimum(pickedMethod, charge.total) !== null;
+    const taxLine = tax && tax.rate > 0 ? taxLineText(t, tax) : null;
     const numberTag = dateLocaleTag(locale);
     const count = (n: number) => n.toLocaleString(numberTag);
 
@@ -146,10 +220,15 @@ export default function LoadCreditsPage() {
             const res = await fetch("/api/v1/store/credits/buy", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...body, ...(provider ? { provider } : {}) }),
+                body: JSON.stringify({
+                    ...body,
+                    ...(provider ? { provider } : {}),
+                    ...(billingRequired ? { billingDetails: billing } : {}),
+                }),
             });
             const data = await res.json().catch(() => null);
             if (!res.ok || !data?.redirect) {
+                setBillingMissing(Array.isArray(data?.missing) ? data.missing : []);
                 // A limit refusal carries the limit; the message is written
                 // here, where the reader's language and currency are known.
                 const limit = data?.code === "credit_top_up_below_min" || data?.code === "credit_top_up_above_max" || data?.code === "credit_top_up_typed_off"
@@ -253,12 +332,19 @@ export default function LoadCreditsPage() {
                                         </div>
                                     )}
                                     <div className="flex justify-between"><span>{t("topUp_youPay")}</span><span className="font-semibold">{money(quote.paid)}</span></div>
-                                    {charge && charge.surcharge > 0 && (
-                                        <>
-                                            <div className="flex justify-between text-muted-foreground"><span>{t("paymentFee")}</span><span>+{money(charge.surcharge)}</span></div>
-                                            <div className="flex justify-between font-semibold"><span>{t("amountToPay")}</span><span>{money(charge.charged)}</span></div>
-                                        </>
+                                    {charge && taxLine && charge.tax > 0 && (
+                                        <div className="flex justify-between text-muted-foreground">
+                                            <span>{taxLine}</span>
+                                            <span>{tax?.included ? money(charge.tax) : `+${money(charge.tax)}`}</span>
+                                        </div>
                                     )}
+                                    {charge && charge.surcharge > 0 && (
+                                        <div className="flex justify-between text-muted-foreground"><span>{t("paymentFee")}</span><span>+{money(charge.surcharge)}</span></div>
+                                    )}
+                                    {charge && charge.charged !== quote.paid && (
+                                        <div className="flex justify-between font-semibold"><span>{t("amountToPay")}</span><span>{money(charge.charged)}</span></div>
+                                    )}
+                                    {taxLine && !taxCountryKnown && <p className="pt-1 text-xs text-muted-foreground">{t("taxMayChange")}</p>}
                                     {quote.next && !quote.refusal && (
                                         <p className="pt-1 text-primary">{t("topUp_nudge", { amount: money(quote.next.missing), percent: quote.next.percent })}</p>
                                     )}
@@ -287,6 +373,13 @@ export default function LoadCreditsPage() {
                                     ))}
                                 </fieldset>
                             )}
+                            {billingRequired && (
+                                <BillingFields
+                                    value={billing}
+                                    onChange={(next) => { setBilling(next); setBillingMissing([]); }}
+                                    missing={billingMissing}
+                                />
+                            )}
                             {providersFailed
                                 ? <LoadFailed className="py-4" onRetry={() => setReloadKey((k) => k + 1)} />
                                 : providers !== null && noMethods && <p className="text-sm text-muted-foreground">{t("noPaymentMethods")}</p>}
@@ -311,6 +404,9 @@ export default function LoadCreditsPage() {
                                 campaignLive={live.length > 0}
                                 buying={buying}
                                 disabled={noMethods}
+                                taxLine={taxLine}
+                                taxIncluded={tax?.included ?? false}
+                                priced={priced}
                                 onBuy={(id) => buy({ packageId: id }, id)}
                             />}
                         </CardContent>

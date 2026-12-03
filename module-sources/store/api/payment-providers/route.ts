@@ -17,7 +17,9 @@
  *
  * It also answers whether the checkout has to ask for a tax identity. The page
  * needs that before the buyer presses anything: finding out by being refused
- * means filling in the form twice.
+ * means filling in the form twice. Answered twice, for a payment a gateway
+ * takes and for an order paid from the credit balance, because the second
+ * carries no tax and a listener may ask only for the first.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { applyFiltersAsync } from "@/core/sdk";
@@ -45,13 +47,14 @@ export async function GET(request: NextRequest) {
     const country = COUNTRY.test(sentCountry) ? sentCountry.toUpperCase() : null;
     const clientIp = getClientIP(request.headers);
 
-    const [listed, billingRequired, fees, tax] = await Promise.all([
+    const [listed, billingRequired, billingRequiredFromBalance, fees, tax] = await Promise.all([
         listPaymentProviders(currency),
         // The total is not known until the cart is priced, and a module that
         // wants an identity above a threshold still gets asked again at
         // checkout, where the real number is. Zero here means "for a sale in
         // this currency, in principle".
-        applyFiltersAsync("store.billing.required", false, { currency, total: 0 }),
+        applyFiltersAsync("store.billing.required", false, { currency, total: 0, paidFromBalance: false }),
+        applyFiltersAsync("store.billing.required", false, { currency, total: 0, paidFromBalance: true }),
         readPaymentFees(),
         resolveTax({
             channel: "checkout",
@@ -81,6 +84,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
         providers,
         billingRequired,
+        billingRequiredFromBalance,
         // The rate and how to name it, not the evidence: the evidence is the
         // order's, and this answers anybody who asks.
         tax: { rate: tax.rate, included: tax.included, label: tax.label, country: tax.country },
