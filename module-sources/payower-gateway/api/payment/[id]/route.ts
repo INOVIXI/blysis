@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/core/sdk/auth";
 import { log, prisma, readJsonBody } from "@/core/sdk/server";
-import { createIntent, declineReason, getPayowerConfig, SANDBOX_CARDS, toMinorUnits, type SandboxCard } from "../../../lib/payower";
+import { createIntent, declineReason, getPayowerConfig, mayPay, SANDBOX_CARDS, toMinorUnits, type SandboxCard } from "../../../lib/payower";
 import { settle } from "../../../lib/settle";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +72,7 @@ export async function POST(request: Request, { params }: RouteParams) {
     if (!payment) return notFound();
 
     const config = await getPayowerConfig();
-    if (!config || !config.sandbox || !payment.sandbox) {
+    if (!config || !config.sandbox || !payment.sandbox || !(await mayPay(config, payment.userId))) {
         return NextResponse.json({ error: "Not a sandbox payment" }, { status: 400 });
     }
     if (payment.status === "SETTLED") return NextResponse.json({ paid: true });

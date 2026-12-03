@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-03",
-  "updatedAt": "2026-12-03T12:06:55Z",
+  "updatedAt": "2026-12-03T14:23:58Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -5106,13 +5106,13 @@
           "description": "通过 Payower 在您自己网站的银行卡页面上接受银行卡付款"
         }
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "coreVersion": "^5.0.0",
       "author": "MrMirhan",
       "icon": "CreditCard",
       "category": "commerce",
       "verified": true,
-      "updatedAt": "2026-12-03T12:06:55Z",
+      "updatedAt": "2026-12-03T14:23:58Z",
       "screenshots": [],
       "tags": [
         "commerce"

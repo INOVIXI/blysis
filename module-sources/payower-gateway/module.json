@@ -2,7 +2,7 @@
     "id": "payower-gateway",
     "name": "Payower Payment Gateway",
     "description": "Take card payments through Payower, on a card page of your own site",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "coreVersion": "^5.0.0",
     "secretSettings": [
         "payower_secret_key",
@@ -127,7 +127,7 @@
                 "pay_sandboxInsufficient": "A card with insufficient funds",
                 "pay_badge": "Powered by Payower",
                 "adm_mode": "Mode",
-                "adm_modeDesc": "Live takes real money. Test is for a sandbox key (pw_sk_sandbox_) or a Payower sandbox account: no money moves, and test payments mark orders as paid. Keep Live on a site that sells.",
+                "adm_modeDesc": "Live takes real money. Test is for a sandbox key (pw_sk_sandbox_) or a Payower sandbox account: no money moves, and test payments mark orders as paid. Keep Live on a site that sells. In Test, only an administrator sees Payower at the checkout.",
                 "adm_modeLive": "Live",
                 "adm_modeTest": "Test"
             },
@@ -169,7 +169,7 @@
                 "pay_sandboxInsufficient": "Bakiyesi yetersiz kart",
                 "pay_badge": "Payower altyapısıyla",
                 "adm_mode": "Mod",
-                "adm_modeDesc": "Canlı gerçek para alır. Test, sandbox anahtarı (pw_sk_sandbox_) ya da Payower sandbox hesabı içindir: para hareketi olmaz ve test ödemeleri siparişleri ödenmiş sayar. Satış yapan sitede Canlı kalsın.",
+                "adm_modeDesc": "Canlı gerçek para alır. Test, sandbox anahtarı (pw_sk_sandbox_) ya da Payower sandbox hesabı içindir: para hareketi olmaz ve test ödemeleri siparişleri ödenmiş sayar. Satış yapan sitede Canlı kalsın. Test modunda Payower'ı ödeme adımında yalnızca yöneticiler görür.",
                 "adm_modeLive": "Canlı",
                 "adm_modeTest": "Test"
             },
@@ -211,7 +211,7 @@
                 "pay_sandboxInsufficient": "Eine Karte ohne ausreichende Deckung",
                 "pay_badge": "Bereitgestellt von Payower",
                 "adm_mode": "Modus",
-                "adm_modeDesc": "Live nimmt echtes Geld an. Test ist für einen Sandbox-Schlüssel (pw_sk_sandbox_) oder ein Payower-Sandbox-Konto: Es fließt kein Geld, und Testzahlungen markieren Bestellungen als bezahlt. Lassen Sie eine verkaufende Website auf Live.",
+                "adm_modeDesc": "Live nimmt echtes Geld an. Test ist für einen Sandbox-Schlüssel (pw_sk_sandbox_) oder ein Payower-Sandbox-Konto: Es fließt kein Geld, und Testzahlungen markieren Bestellungen als bezahlt. Lassen Sie eine verkaufende Website auf Live. Im Testmodus sieht nur ein Administrator Payower an der Kasse.",
                 "adm_modeLive": "Live",
                 "adm_modeTest": "Test"
             },
@@ -253,7 +253,7 @@
                 "pay_sandboxInsufficient": "Una tarjeta sin fondos suficientes",
                 "pay_badge": "Con tecnología de Payower",
                 "adm_mode": "Modo",
-                "adm_modeDesc": "Real cobra dinero de verdad. Prueba es para una clave de sandbox (pw_sk_sandbox_) o una cuenta sandbox de Payower: no se mueve dinero y los pagos de prueba marcan los pedidos como pagados. Deja Real en un sitio que vende.",
+                "adm_modeDesc": "Real cobra dinero de verdad. Prueba es para una clave de sandbox (pw_sk_sandbox_) o una cuenta sandbox de Payower: no se mueve dinero y los pagos de prueba marcan los pedidos como pagados. Deja Real en un sitio que vende. En Prueba, solo un administrador ve Payower en el pago.",
                 "adm_modeLive": "Real",
                 "adm_modeTest": "Prueba"
             },
@@ -295,7 +295,7 @@
                 "pay_sandboxInsufficient": "Une carte sans provision suffisante",
                 "pay_badge": "Propulsé par Payower",
                 "adm_mode": "Mode",
-                "adm_modeDesc": "Réel encaisse de l'argent véritable. Test sert à une clé sandbox (pw_sk_sandbox_) ou à un compte sandbox Payower : aucun argent ne circule et les paiements de test marquent les commandes comme payées. Laissez Réel sur un site qui vend.",
+                "adm_modeDesc": "Réel encaisse de l'argent véritable. Test sert à une clé sandbox (pw_sk_sandbox_) ou à un compte sandbox Payower : aucun argent ne circule et les paiements de test marquent les commandes comme payées. Laissez Réel sur un site qui vend. En mode Test, seul un administrateur voit Payower au paiement.",
                 "adm_modeLive": "Réel",
                 "adm_modeTest": "Test"
             },
@@ -337,7 +337,7 @@
                 "pay_sandboxInsufficient": "Una carta con fondi insufficienti",
                 "pay_badge": "Con tecnologia Payower",
                 "adm_mode": "Modalità",
-                "adm_modeDesc": "Reale incassa denaro vero. Test serve per una chiave sandbox (pw_sk_sandbox_) o un account sandbox Payower: non si muove denaro e i pagamenti di prova segnano gli ordini come pagati. Lascia Reale su un sito che vende.",
+                "adm_modeDesc": "Reale incassa denaro vero. Test serve per una chiave sandbox (pw_sk_sandbox_) o un account sandbox Payower: non si muove denaro e i pagamenti di prova segnano gli ordini come pagati. Lascia Reale su un sito che vende. In Test, solo un amministratore vede Payower al pagamento.",
                 "adm_modeLive": "Reale",
                 "adm_modeTest": "Test"
             },
@@ -379,7 +379,7 @@
                 "pay_sandboxInsufficient": "Karta bez wystarczających środków",
                 "pay_badge": "Obsługiwane przez Payower",
                 "adm_mode": "Tryb",
-                "adm_modeDesc": "Produkcyjny pobiera prawdziwe pieniądze. Testowy służy do klucza sandbox (pw_sk_sandbox_) lub konta sandbox Payower: pieniądze nie są przenoszone, a płatności testowe oznaczają zamówienia jako opłacone. W serwisie, który sprzedaje, zostaw Produkcyjny.",
+                "adm_modeDesc": "Produkcyjny pobiera prawdziwe pieniądze. Testowy służy do klucza sandbox (pw_sk_sandbox_) lub konta sandbox Payower: pieniądze nie są przenoszone, a płatności testowe oznaczają zamówienia jako opłacone. W serwisie, który sprzedaje, zostaw Produkcyjny. W trybie Testowym tylko administrator widzi Payower przy płatności.",
                 "adm_modeLive": "Produkcyjny",
                 "adm_modeTest": "Testowy"
             },
@@ -421,7 +421,7 @@
                 "pay_sandboxInsufficient": "Um cartão sem saldo suficiente",
                 "pay_badge": "Com tecnologia Payower",
                 "adm_mode": "Modo",
-                "adm_modeDesc": "Real cobra dinheiro verdadeiro. Teste serve para uma chave sandbox (pw_sk_sandbox_) ou uma conta sandbox da Payower: não há movimento de dinheiro e os pagamentos de teste marcam as encomendas como pagas. Mantenha Real num site que vende.",
+                "adm_modeDesc": "Real cobra dinheiro verdadeiro. Teste serve para uma chave sandbox (pw_sk_sandbox_) ou uma conta sandbox da Payower: não há movimento de dinheiro e os pagamentos de teste marcam as encomendas como pagas. Mantenha Real num site que vende. Em Teste, só um administrador vê a Payower no pagamento.",
                 "adm_modeLive": "Real",
                 "adm_modeTest": "Teste"
             },
@@ -463,7 +463,7 @@
                 "pay_sandboxInsufficient": "Карта с недостатком средств",
                 "pay_badge": "Работает на Payower",
                 "adm_mode": "Режим",
-                "adm_modeDesc": "Боевой принимает настоящие деньги. Тестовый нужен для ключа песочницы (pw_sk_sandbox_) или аккаунта песочницы Payower: деньги не перемещаются, а тестовые платежи отмечают заказы оплаченными. На продающем сайте оставьте Боевой.",
+                "adm_modeDesc": "Боевой принимает настоящие деньги. Тестовый нужен для ключа песочницы (pw_sk_sandbox_) или аккаунта песочницы Payower: деньги не перемещаются, а тестовые платежи отмечают заказы оплаченными. На продающем сайте оставьте Боевой. В тестовом режиме Payower при оплате видит только администратор.",
                 "adm_modeLive": "Боевой",
                 "adm_modeTest": "Тестовый"
             },
@@ -505,7 +505,7 @@
                 "pay_sandboxInsufficient": "余额不足的卡",
                 "pay_badge": "由 Payower 提供支持",
                 "adm_mode": "模式",
-                "adm_modeDesc": "正式模式收取真实款项。测试模式用于沙盒密钥（pw_sk_sandbox_）或 Payower 沙盒账户：不会产生资金流动，测试付款会把订单标记为已支付。正在销售的网站请保持正式模式。",
+                "adm_modeDesc": "正式模式收取真实款项。测试模式用于沙盒密钥（pw_sk_sandbox_）或 Payower 沙盒账户：不会产生资金流动，测试付款会把订单标记为已支付。正在销售的网站请保持正式模式。 测试模式下，只有管理员能在结账时看到 Payower。",
                 "adm_modeLive": "正式",
                 "adm_modeTest": "测试"
             },
@@ -547,7 +547,7 @@
                 "pay_sandboxInsufficient": "Balansı çatmayan kart",
                 "pay_badge": "Payower ilə təmin edilir",
                 "adm_mode": "Rejim",
-                "adm_modeDesc": "Canlı real pul alır. Test sandbox açarı (pw_sk_sandbox_) və ya Payower sandbox hesabı üçündür: pul hərəkəti olmur və test ödənişləri sifarişləri ödənilmiş sayır. Satış edən saytda Canlı qalsın.",
+                "adm_modeDesc": "Canlı real pul alır. Test sandbox açarı (pw_sk_sandbox_) və ya Payower sandbox hesabı üçündür: pul hərəkəti olmur və test ödənişləri sifarişləri ödənilmiş sayır. Satış edən saytda Canlı qalsın. Test rejimində Payower-i ödəniş addımında yalnız administratorlar görür.",
                 "adm_modeLive": "Canlı",
                 "adm_modeTest": "Test"
             },
@@ -589,7 +589,7 @@
                 "pay_sandboxInsufficient": "Kaart, millel pole piisavalt raha",
                 "pay_badge": "Teenust pakub Payower",
                 "adm_mode": "Režiim",
-                "adm_modeDesc": "Päris võtab vastu päris raha. Test on liivakasti võtme (pw_sk_sandbox_) või Payoweri liivakastikonto jaoks: raha ei liigu ja testmaksed märgivad tellimused makstuks. Müüval saidil jäta Päris.",
+                "adm_modeDesc": "Päris võtab vastu päris raha. Test on liivakasti võtme (pw_sk_sandbox_) või Payoweri liivakastikonto jaoks: raha ei liigu ja testmaksed märgivad tellimused makstuks. Müüval saidil jäta Päris. Testrežiimis näeb Payowerit kassas ainult administraator.",
                 "adm_modeLive": "Päris",
                 "adm_modeTest": "Test"
             },

@@ -13,7 +13,7 @@
  */
 import type { HookHandlerFor } from "@/core/sdk";
 import { log, prisma, resolveAppUrl } from "@/core/sdk/server";
-import { createIntent, getPayowerConfig, toMinorUnits } from "../lib/payower";
+import { createIntent, getPayowerConfig, mayPay, toMinorUnits } from "../lib/payower";
 
 const FAILED = "The Payower payment could not be started. Try again shortly.";
 
@@ -22,6 +22,8 @@ const onPaymentSession: HookHandlerFor<"payment.session", "filter"> = async (res
 
     const config = await getPayowerConfig();
     if (!config) return result;
+    // The list did not offer it to this buyer; a request made by hand gets no further.
+    if (!(await mayPay(config, request.customer.userId))) return result;
 
     if (request.recurring) {
         return { handled: true, redirectUrl: null, reference: null, error: "Payower cannot take subscriptions on this site yet. Pay another way." };

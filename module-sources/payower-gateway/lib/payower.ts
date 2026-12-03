@@ -16,7 +16,7 @@
  * (`a-payower-webhook-settles-once.test.ts`).
  */
 import crypto from "crypto";
-import { readSettingStrings } from "@/core/sdk/server";
+import { isAdmin, readSettingStrings } from "@/core/sdk/server";
 
 export const PAYOWER_API = "https://dashboard.payower.com/api/v1";
 
@@ -65,8 +65,17 @@ export function statementSuffix(value: string): string {
     return value.replace(/[^A-Za-z0-9 ]/g, "").trim().slice(0, 22).trim();
 }
 
-export async function isPayowerConfigured(): Promise<boolean> {
-    return (await getPayowerConfig()) !== null;
+/**
+ * Whether this member may pay with Payower now.
+ *
+ * A test payment marks an order as paid with no money, so a site in test mode
+ * offers Payower to an administrator and to nobody else. Without this, each
+ * buyer on a shop that is open while its owner tries the gateway could take
+ * goods for nothing.
+ */
+export async function mayPay(config: PayowerConfig, userId: string | null | undefined): Promise<boolean> {
+    if (!config.test) return true;
+    return Boolean(userId) && (await isAdmin(userId as string));
 }
 
 /** A payment intent, as far as this module reads one. */

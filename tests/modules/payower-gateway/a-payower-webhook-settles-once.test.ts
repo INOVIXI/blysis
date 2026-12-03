@@ -20,6 +20,7 @@ const filters = vi.fn(async (name: string, initial: unknown) =>
 vi.mock("@/core/sdk/server", () => ({
     log: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
     readSettingStrings: async () => settings,
+    isAdmin: async () => false,
     prisma: {
         payowerPayment: {
             findUnique: async ({ where }: { where: { intentId: string } }) => rows.find((r) => r.intentId === where.intentId) ?? null,

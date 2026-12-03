@@ -18,6 +18,7 @@ interface Row {
 const rows: Row[] = [];
 const settings: Record<string, string> = {};
 let viewer: string | null = "user_1";
+const admins = new Set<string>();
 const filters = vi.fn(async (name: string, initial: unknown) =>
     name === "payment.settled" ? { handled: true, duplicate: false, error: null } : initial,
 );
@@ -26,6 +27,7 @@ const payower = vi.fn();
 vi.mock("@/core/sdk/server", () => ({
     log: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
     readSettingStrings: async () => settings,
+    isAdmin: async (id: string) => admins.has(id),
     readJsonBody: async (request: Request) => request.json(),
     resolveAppUrl: () => "https://shop.example",
     prisma: {
@@ -73,6 +75,7 @@ const tryCard = (id: string, card: string) =>
 beforeEach(() => {
     rows.length = 0;
     viewer = "user_1";
+    admins.clear();
     for (const key of Object.keys(settings)) delete settings[key];
     Object.assign(settings, { payower_secret_key: "pw_sk_live_x", payower_webhook_secret: "whsec" });
     filters.mockClear();
@@ -133,7 +136,33 @@ describe("a checkout that picks Payower", () => {
 });
 
 describe("a payment on a sandbox key", () => {
-    beforeEach(() => { Object.assign(settings, { payower_secret_key: "pw_sk_sandbox_x", payower_mode: "test" }); });
+    beforeEach(() => {
+        Object.assign(settings, { payower_secret_key: "pw_sk_sandbox_x", payower_mode: "test" });
+        admins.add("user_1");
+    });
+
+    it("is offered to an administrator only, so a buyer on an open shop cannot pay with nothing", async () => {
+        const offered = async () => (await onPaymentProviders([], { currency: "TRY" } as never, undefined as never)).map((p) => p.id);
+        expect(await offered()).toEqual(["payower"]);
+
+        admins.clear();
+        expect(await offered()).toEqual([]);
+        expect((await open()).handled).toBe(false);
+        expect(rows).toHaveLength(0);
+
+        viewer = null;
+        expect(await offered()).toEqual([]);
+        expect((await open({ customer: { userId: null, email: null, name: null } })).handled).toBe(false);
+    });
+
+    it("refuses the trial once the member is no longer an administrator", async () => {
+        await open();
+        admins.clear();
+        const res = await tryCard("pay_1", "success");
+        expect(res.status).toBe(400);
+        expect(payower).not.toHaveBeenCalled();
+        expect(filters).not.toHaveBeenCalled();
+    });
 
     it("is not offered on a site left in live mode, where it would hand goods out for nothing", async () => {
         settings.payower_mode = "live";
