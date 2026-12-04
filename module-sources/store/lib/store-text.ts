@@ -39,10 +39,13 @@ export async function categoriesIn<T extends Named & { description?: string | nu
 ): Promise<T[]> {
     const nested = rows.flatMap((row) => row.children ?? []);
     const all = await translateContent(prisma, CATEGORY_TEXT, [...rows, ...nested], ["name", "description"], locale);
-    const byId = new Map(all.map((row) => [row.id, row]));
-    return rows.map((row) => ({
-        ...(byId.get(row.id) as T),
-        ...(row.children ? { children: row.children.map((child) => byId.get(child.id) ?? child) } : {}),
+    // By place, not by id: a shelf inside another is in the list twice, once
+    // as itself and once as a child read with fewer columns, and one map of
+    // both hands the short copy back in place of the full one.
+    const inner = new Map(all.slice(rows.length).map((row) => [row.id, row]));
+    return rows.map((row, index) => ({
+        ...(all[index] as T),
+        ...(row.children ? { children: row.children.map((child) => inner.get(child.id) ?? child) } : {}),
     }));
 }
 
