@@ -154,6 +154,28 @@ describe("a shelf the operator names in three languages", () => {
         await one.DELETE(request(), params(id));
         expect(tables.contentTranslation.table.rows).toHaveLength(0);
     });
+
+    it("keeps everything a shelf was read with when the shelf is also listed inside another", async () => {
+        // The list holds every shelf, and a shelf inside another is there a
+        // second time, as a child read with fewer columns. The short copy
+        // once replaced the full one, the gate found no list to measure and
+        // the whole answer was a 500 on any shop with a shelf inside a shelf.
+        const { categoriesIn } = await import(`${STORE}/lib/store-text`);
+        const inner = { id: "c-keys", name: "Anahtarlar", description: null };
+        const rows = [
+            { id: "c-smp", name: "SMP", description: null, visibleAfterProductIds: [] as string[], children: [inner] },
+            { ...inner, visibleAfterProductIds: ["vip"], children: [] },
+        ];
+        await seed("store", "category", "c-keys", "name", "en", "Keys");
+
+        for (const locale of ["", "en"]) {
+            const read = await categoriesIn(rows, locale);
+            expect(read.map((row: { visibleAfterProductIds: string[] }) => row.visibleAfterProductIds)).toEqual([[], ["vip"]]);
+        }
+        const english = await categoriesIn(rows, "en");
+        expect(english[1].name).toBe("Keys");
+        expect(english[0].children[0].name).toBe("Keys");
+    });
 });
 
 describe("a product the operator edits in three languages", () => {
