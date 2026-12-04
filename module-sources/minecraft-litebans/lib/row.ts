@@ -42,8 +42,8 @@ export interface LiteBansRow {
     banned_by_name?: string | null;
     time?: number | string | null;
     until?: number | string | null;
-    active?: number | boolean | string | null;
-    silent?: number | boolean | string | null;
+    active?: number | boolean | string | Uint8Array | null;
+    silent?: number | boolean | string | Uint8Array | null;
     removed_by_name?: string | null;
     removed_by_reason?: string | null;
     server_scope?: string | null;
@@ -54,12 +54,15 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 /** A BIT, a TINYINT or a boolean, reduced to the answer. */
-function flag(value: number | boolean | string | null | undefined): boolean | null {
+function flag(value: number | boolean | string | Uint8Array | null | undefined): boolean | null {
     if (value === null || value === undefined) return null;
     if (typeof value === "boolean") return value;
     if (typeof value === "number") return value !== 0;
-    // A Buffer or a string reaches here: mysql2 hands BIT back as a Buffer
-    // unless the query casts it, and its zero prints as an empty string.
+    // mysql2 hands BIT back as a Buffer unless the query casts it. Its zero is
+    // one zero byte, which as text is a character and not an empty string, so
+    // the bytes are read as bytes. Not `instanceof`: a Buffer made in another
+    // realm is not an instance of this one's Uint8Array.
+    if (ArrayBuffer.isView(value)) return value.some((byte) => byte !== 0);
     const text = String(value).trim();
     return text !== "" && text !== "0" && text.toLowerCase() !== "false";
 }

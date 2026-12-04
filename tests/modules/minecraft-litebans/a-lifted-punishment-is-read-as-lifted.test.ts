@@ -17,6 +17,16 @@ describe("a punishment the server lifted is recorded as lifted", () => {
         expect(toReport({ id: 1, uuid: "u", until: 0, active: false }, "ban", "P")?.active).toBe(false);
     });
 
+    it("reads the one zero byte a BIT column arrives as, as lifted", () => {
+        // What mysql2 hands back for BIT(1) on a real LiteBans database.
+        const report = toReport({ id: 1, uuid: "u", until: 0, active: Buffer.from([0]) }, "ban", "P");
+        expect(report?.active).toBe(false);
+    });
+
+    it("reads the one set byte a BIT column arrives as, as standing", () => {
+        expect(toReport({ id: 1, uuid: "u", until: 0, active: Buffer.from([1]) }, "ban", "P")?.active).toBe(true);
+    });
+
     it("reads 1 as standing", () => {
         expect(toReport({ id: 1, uuid: "u", until: 0, active: 1 }, "ban", "P")?.active).toBe(true);
     });
