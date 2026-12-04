@@ -18,6 +18,13 @@ describe("a punishment marked silent is not copied to a public list", () => {
         expect(toReport({ id: 1, uuid: "u", until: 0, active: 1, silent: true }, "ban", "P")).toBeNull();
     });
 
+    it("keeps a row whose flag is the one zero byte a BIT column arrives as", () => {
+        // Read as text that byte is not empty, and every punishment on a real
+        // LiteBans database was taken for a silent one and dropped.
+        expect(toReport({ id: 1, uuid: "u", until: 0, silent: Buffer.from([0]) }, "ban", "P")).not.toBeNull();
+        expect(toReport({ id: 1, uuid: "u", until: 0, silent: Buffer.from([1]) }, "ban", "P")).toBeNull();
+    });
+
     it("keeps a row that is not silent", () => {
         expect(toReport({ id: 1, uuid: "u", until: 0, active: 1, silent: 0 }, "ban", "P")).not.toBeNull();
     });

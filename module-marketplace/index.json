@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T15:10:30Z",
+  "updated": "2026-12-04",
+  "updatedAt": "2026-12-04T06:54:20Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -4312,13 +4312,13 @@
           "description": "从 LiteBans 数据库读取封禁、禁言、警告和踢出记录，并将其记入拥有该账户的成员名下"
         }
       },
-      "version": "2.2.0",
+      "version": "2.2.1",
       "coreVersion": "^5.0.0",
       "author": "Blysis",
       "icon": "Gavel",
       "category": "gaming",
       "verified": true,
-      "updatedAt": "2026-09-20T16:38:42Z",
+      "updatedAt": "2026-12-04T06:54:20Z",
       "screenshots": [],
       "tags": [
         "gaming"
