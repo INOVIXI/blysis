@@ -42,6 +42,7 @@ const NOTHING_TO_SHOW: Record<string, string> = {
     "parasut-invoicing": "The same: a row here means an invoice exists at the provider.",
     "paypal-gateway": "What a completed payment left behind. There is no payment.",
     "paywant-gateway": "The payments Paywant was asked to take. There is no payment.",
+    "payower-gateway": "The payments Payower was asked to take. There is no payment.",
     "stripe-gateway": "A customer record and a price, both mirrored from Stripe. Inventing either points the checkout at an id that does not exist.",
     "steam-auth": "A ticket minted during a sign-in and spent seconds later. A seeded one is an expired one.",
     "currency": "Exchange rates the module's cron fetches. A made-up rate prices the whole store wrongly on a screen that reads as authoritative.",

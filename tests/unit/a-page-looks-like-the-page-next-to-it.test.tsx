@@ -131,6 +131,8 @@ describe("the public pages, core's own and the modules'", () => {
     const NOT_A_PAGE: Record<string, string> = {
         "module-sources/store/pages/public/order-success/page.tsx":
             "A checkout confirmation, drawn centred in the viewport. It is the end of a flow rather than somewhere to browse from, so it carries no crumb trail back through a store it has just left.",
+        "module-sources/payower-gateway/pages/public/pay/page.tsx":
+            "The card form a checkout hands the buyer to, drawn centred like the confirmation that follows it. It is a step inside a flow rather than somewhere to browse from, and the only ways out are to pay or to go back to the cart.",
         "module-sources/steam-auth/pages/auth/steam/page.tsx":
             "The screen a Steam sign-in returns through. It has no chrome at all because it exists to hand off to a redirect.",
     };

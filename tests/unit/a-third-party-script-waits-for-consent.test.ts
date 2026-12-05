@@ -67,6 +67,8 @@ const embedders = scriptEmbedders();
  * unnecessary.
  */
 const NO_COOKIES: Record<string, string> = {
+    "payower-gateway":
+        "Stripe's card form, fetched only on the page a buyer reaches by choosing to pay by card. What it stores is its fraud check on that one payment, which the payment cannot be taken without, so a buyer who declined cookies must still be able to pay.",
     "cloudflare-turnstile":
         "The challenge that decides whether a sign-in is a person. Holding it back until somebody accepts cookies means the consent banner has to be dismissed before anyone can log in, and the widget is what protects the login form itself.",
 };
