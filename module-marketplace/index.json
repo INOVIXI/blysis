@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-01",
-  "updatedAt": "2026-12-01T15:10:30Z",
+  "updated": "2026-12-05",
+  "updatedAt": "2026-12-05T14:11:25Z",
   "modules": [
     {
       "id": "ai-moderation",
@@ -6753,13 +6753,13 @@
           "description": "完整的电商功能，包括商品、分类、购物车和订单"
         }
       },
-      "version": "2.57.3",
+      "version": "2.60.0",
       "coreVersion": "^5.44.0",
       "author": "Blysis Team",
       "icon": "ShoppingBag",
       "category": "commerce",
       "verified": true,
-      "updatedAt": "2026-12-01T15:04:29Z",
+      "updatedAt": "2026-12-05T14:11:25Z",
       "screenshots": [],
       "tags": [
         "commerce"
@@ -6822,8 +6822,8 @@
       },
       "stats": {
         "publicRoutes": 6,
-        "adminRoutes": 19,
-        "apiRoutes": 59,
+        "adminRoutes": 20,
+        "apiRoutes": 60,
         "widgets": 6
       }
     },
@@ -7119,13 +7119,13 @@
           "description": "按买家所在国家征税，使用法律规定的名称，并在每个订单上保留征税理由和依据。"
         }
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "coreVersion": "^5.30.0",
       "author": "MrMirhan",
       "icon": "Percent",
       "category": "commerce",
       "verified": true,
-      "updatedAt": "2026-11-12T16:58:56Z",
+      "updatedAt": "2026-12-03T16:39:09Z",
       "screenshots": [],
       "tags": [
         "commerce"

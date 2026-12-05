@@ -321,22 +321,43 @@ model CartItem {
   @@index([productId])
 }
 
+/// Every payment a gateway settled, for an order or for a top-up: exactly
+/// one of `orderId` and `topUpId` is set. See lib/payment-ledger.ts.
 model Payment {
   id            String        @id @default(cuid())
+  /// What the gateway collected, in the gateway's `currency`.
   amount        Decimal       @db.Decimal(10, 2)
   currency      String        @default("USD")
   status        PaymentStatus @default(PENDING)
   provider      String
   providerId    String?
   metadata      Json?
+  /// What the buyer paid in `shopCurrency`, tax and passed-on fee included.
+  /// Null on a row from before the ledger whose order is gone.
+  gross         Decimal?      @db.Decimal(10, 2)
+  tax           Decimal       @default(0) @db.Decimal(10, 2)
+  /// The payment method's fee the buyer covered.
+  fee           Decimal       @default(0) @db.Decimal(10, 2)
+  /// What the processor kept. Null when nothing says, which is not zero.
+  commission    Decimal?      @db.Decimal(10, 2)
+  shopCurrency  String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id])
+  orderId String?
+  /// Restrict, as it was while every payment had an order: an order that was
+  /// paid for is not deleted from under its payment.
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  topUpId String?
+  topUp   CreditTopUp? @relation(fields: [topUpId], references: [id])
 
   @@index([orderId])
+  @@index([topUpId])
   @@index([providerId])
+  // The ledger is read newest first, in a date window.
+  @@index([createdAt])
+  // The totals ask which payments have no known cut.
+  @@index([commission])
 }
 
 enum PaymentStatus {
@@ -658,7 +679,18 @@ model CreditBonusCampaign {
 model CreditTopUp {
   id        String            @id @default(cuid())
   credits   Int
+  /// What the buyer pays before the payment method's fee, tax included.
   amount    Decimal           @db.Decimal(10, 2)
+  /// The part of `amount` that is tax: added on top of the credits' price,
+  /// or found inside it, as `taxRecord` says. Never part of `credits`.
+  tax       Decimal           @default(0) @db.Decimal(10, 2)
+  /// What the `store.tax` question answered when the payment started, in the
+  /// shape an order keeps under `metadata.tax`. Null on a top-up started
+  /// before top-ups carried tax.
+  taxRecord Json?
+  /// Who the invoice is made out to, when something asked. See
+  /// `Order.billingDetails`.
+  billingDetails Json?
   /// The payment method's fee passed on to the buyer, in `currency`. The
   /// gateway is asked for `amount` plus this, and a settlement is held
   /// against the two together.
@@ -685,6 +717,8 @@ model CreditTopUp {
 
   userId String?
   user   User?   @relation("CreditTopUps", fields: [userId], references: [id], onDelete: SetNull)
+
+  payments Payment[]
 
   @@index([userId])
   @@index([providerRef])

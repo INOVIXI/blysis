@@ -8,8 +8,10 @@
  * where the shop is. It now asks the `store.tax` filter with its own answer,
  * so a shop with no tax module charges exactly what it did, and a tax module's
  * answer wins where one is installed. Every place a sale is priced asks the
- * same question - the checkout, paid by gateway or in credits, and a purchase
- * a game makes on a member's behalf - and the order keeps what was answered.
+ * same question - the checkout, a top-up and a purchase a game makes on a
+ * member's behalf - and the order keeps what was answered. Only a payment a
+ * gateway takes is charged it: an order paid from the balance carries none,
+ * which `an-order-paid-from-the-balance-carries-no-tax.test.ts` holds.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
@@ -217,8 +219,8 @@ describe("with a tax module answering", () => {
         expect(context.header("cf-ipcountry")).toBe("BE");
     });
 
-    it("applies the zero of an export when the order is paid in credits too", async () => {
-        listener.current = () => ({ ...VAT_FR, rate: 0, reason: "export", country: "US" });
+    it("charges none of it on an order paid in credits, where the money was taxed when it was loaded", async () => {
+        listener.current = () => VAT_FR;
         const res = await order("credits");
         // The wallet is empty, so the till says what it would have taken.
         expect((await res.json()).error).toMatch(/need 100\.00/);

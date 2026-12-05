@@ -28,6 +28,8 @@ const feeRowSchema = z.object({
         .regex(/^[A-Za-z]{3}$/, "A currency is three letters")
         .transform((code) => code.toUpperCase())
         .nullable(),
+    // In the shop's currency. Left out by a caller that predates it.
+    minimum: z.number().min(0).max(1_000_000).default(0),
 });
 
 async function refused(): Promise<NextResponse | string> {

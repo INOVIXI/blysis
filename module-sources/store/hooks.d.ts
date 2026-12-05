@@ -229,7 +229,12 @@ declare global {
          * What is being bought, so a module can require an identity only where
          * it has to - above a threshold, or in the currency it files in.
          */
-        "store.billing.required": { currency: string; total: number };
+        /**
+         * `paidFromBalance` is true for an order paid in credits. It carries
+         * no tax, so a listener that asks for an address only to find a rate
+         * has nothing to ask it for; one that issues an invoice still may.
+         */
+        "store.billing.required": { currency: string; total: number; paidFromBalance: boolean };
         "store.tax": StoreTaxContext;
     }
 
@@ -246,8 +251,16 @@ declare global {
      * - `export`: a buyer outside the tax area, zero-rated
      * - `reverse_charge`: a business buyer abroad who accounts for the tax itself
      * - `exempt`: nothing charged, and none of the above is why
+     * - `paid_from_balance`: an order paid in credits, taxed when a gateway took the money for them
      */
-    type StoreTaxReason = "standard" | "domestic" | "destination" | "export" | "reverse_charge" | "exempt";
+    type StoreTaxReason =
+        | "standard"
+        | "domestic"
+        | "destination"
+        | "export"
+        | "reverse_charge"
+        | "exempt"
+        | "paid_from_balance";
 
     /** Where the buyer is, by each source that said, and whether they disagree. */
     interface StoreTaxEvidence {
@@ -275,7 +288,7 @@ declare global {
     }
 
     interface StoreTaxContext {
-        /** A checkout on the site, or a purchase a game server makes on a member's behalf. */
+        /** A checkout or a top-up on the site, or a purchase a game server makes on a member's behalf. */
         channel: "checkout" | "game";
         /** ISO 4217, uppercase. */
         currency: string;
@@ -290,7 +303,7 @@ declare global {
         header: (name: string) => string | null;
     }
 
-    /** What an order keeps of the tax it was charged, under `metadata.tax`. */
+    /** What an order keeps of the tax it was charged, under `metadata.tax`, and a top-up in its `taxRecord`. */
     interface StoreTaxRecord {
         rate: number;
         included: boolean;

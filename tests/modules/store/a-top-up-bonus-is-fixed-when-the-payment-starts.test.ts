@@ -41,6 +41,8 @@ const db = {
         updateMany: vi.fn(async () => ({ count: 1 })),
         findFirst: vi.fn(async (): Promise<unknown> => null),
     },
+    // A settled top-up is written in the ledger; `every-payment-is-in-one-ledger.test.ts` reads what.
+    payment: { create: vi.fn(async () => ({})), updateMany: vi.fn(async () => ({ count: 1 })) },
     user: { findUnique: vi.fn(async (): Promise<unknown> => ({ email: "buyer@example.com", username: "Steve", creditBalance: 5000 })) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(db)),
 };
@@ -51,6 +53,7 @@ vi.mock("@/core/sdk/server", () => ({
     moduleSettings: vi.fn(async () => ({ creditsPricePerUnit: 0.01 })),
     rateLimitForRole: vi.fn(async () => ({ success: true })),
     readJsonBody: vi.fn(async (request: Request) => request.json()),
+    getClientIP: () => "unknown",
     siteTimeZone: vi.fn(async () => "UTC"),
 }));
 vi.mock("@/core/sdk/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "user-1", role: "member" } })) }));

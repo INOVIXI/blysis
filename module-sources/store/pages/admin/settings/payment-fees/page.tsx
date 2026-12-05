@@ -36,6 +36,7 @@ interface FeeRow {
     percent: number;
     fixed: number;
     fixedCurrency: string | null;
+    minimum: number;
 }
 
 interface Method {
@@ -50,6 +51,7 @@ interface Draft {
     percent: string;
     fixed: string;
     fixedCurrency: string;
+    minimum: string;
 }
 
 function draftOf(method: Method): Draft {
@@ -60,6 +62,7 @@ function draftOf(method: Method): Draft {
             percent: String(row.percent),
             fixed: String(row.fixed),
             fixedCurrency: row.fixedCurrency ?? "",
+            minimum: String(row.minimum ?? 0),
         };
     }
     return {
@@ -67,6 +70,7 @@ function draftOf(method: Method): Draft {
         percent: String(method.gatewayFee?.percent ?? 0),
         fixed: String(method.gatewayFee?.fixed ?? 0),
         fixedCurrency: "",
+        minimum: "0",
     };
 }
 
@@ -123,6 +127,7 @@ export default function PaymentFeesPage() {
                     percent: Number(draft.percent) || 0,
                     fixed: Number(draft.fixed) || 0,
                     fixedCurrency: draft.fixedCurrency === "" ? null : draft.fixedCurrency,
+                    minimum: Number(draft.minimum) || 0,
                 }),
             });
             const error = await writeError(res, t("fees_saveFailed"), t);
@@ -242,6 +247,20 @@ export default function PaymentFeesPage() {
                                     </div>
                                 </div>
                                 <p className="text-xs text-muted-foreground">{t("fees_conversionHelp")}</p>
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div className="space-y-1">
+                                        <Label htmlFor={`${prefix}-minimum`}>{t("fees_minimum", { currency })}</Label>
+                                        <Input
+                                            id={`${prefix}-minimum`}
+                                            type="number"
+                                            min={0}
+                                            step={0.01}
+                                            value={draft.minimum}
+                                            onChange={(e) => edit(method.id, { minimum: e.target.value })}
+                                        />
+                                    </div>
+                                    <p className="self-end text-xs text-muted-foreground sm:col-span-2">{t("fees_minimumHelp")}</p>
+                                </div>
                                 <div className="flex flex-wrap gap-2">
                                     <Button onClick={() => save(method.id)} disabled={saving === method.id}>
                                         {saving === method.id ? (
