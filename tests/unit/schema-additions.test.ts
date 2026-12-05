@@ -110,6 +110,26 @@ describe("planFromScript", () => {
         expect(plan.skip).toHaveLength(1);
     });
 
+    it("adds the columns of an AlterTable that also changes one, so what is built on them can be", () => {
+        // A module that adds columns and lets an old one be empty gets one
+        // statement for both from Prisma. Skipped whole, the index on a new
+        // column that follows it failed and no update of that module installed.
+        const plan = planFromScript(
+            `-- AlterTable\nALTER TABLE "Payment" ADD COLUMN     "commission" DECIMAL(10,2),\nADD COLUMN     "topUpId" TEXT,\nALTER COLUMN "orderId" DROP NOT NULL;\n\n-- CreateIndex\nCREATE INDEX "Payment_topUpId_idx" ON "Payment"("topUpId");\n`,
+        );
+        expect(plan.apply.map((s) => s.sql)).toEqual([
+            'ALTER TABLE "Payment" ADD COLUMN     "commission" DECIMAL(10,2),\nADD COLUMN     "topUpId" TEXT;',
+            'CREATE INDEX "Payment_topUpId_idx" ON "Payment"("topUpId");',
+        ]);
+        expect(plan.skip.map((s) => s.sql)).toEqual(['ALTER TABLE "Payment" ALTER COLUMN "orderId" DROP NOT NULL;']);
+    });
+
+    it("leaves a drop that shares a statement with an addition where it is", () => {
+        const plan = planFromScript(`-- AlterTable\nALTER TABLE "A" DROP COLUMN "c",\nADD COLUMN     "b" TEXT;\n`);
+        expect(plan.apply.map((s) => s.sql)).toEqual(['ALTER TABLE "A" ADD COLUMN     "b" TEXT;']);
+        expect(plan.skip.map((s) => s.sql)).toEqual(['ALTER TABLE "A" DROP COLUMN "c";']);
+    });
+
     it("applies an additive AlterTable but not a destructive one", () => {
         const plan = planFromScript(
             `-- AlterTable\nALTER TABLE "A" ADD COLUMN "b" TEXT;\n\n-- AlterTable\nALTER TABLE "C" DROP COLUMN "d";\n`,
