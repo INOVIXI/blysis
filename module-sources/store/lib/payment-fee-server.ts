@@ -46,3 +46,27 @@ export async function paymentFeeFor(
     const converted = feeInOrderCurrency(rule, to, rate);
     return converted.ok ? { ok: true, fee: converted.fee } : { ok: false, code: "fee_rate_unavailable" };
 }
+
+/**
+ * The operator's rate for a method, in `currency`, whether or not it is passed
+ * on: what the ledger works the processor's cut out from. Null when the method
+ * has no row, no rate, or a fixed part with no exchange rate to bring it over.
+ *
+ * It never throws. It is read while a payment settles, and a ledger column is
+ * not a reason to leave somebody's paid order unsettled.
+ */
+export async function processorCutFor(providerId: string, currency: string): Promise<ProcessorFee | null> {
+    try {
+        const row = (await readPaymentFees())[providerId];
+        if (!row || (row.percent === 0 && row.fixed === 0)) return null;
+        const to = currency.toUpperCase();
+        const needsRate = row.fixed > 0 && row.fixedCurrency !== null && row.fixedCurrency !== to;
+        const rate = needsRate
+            ? await applyFiltersAsync("currency.rate", null, { from: row.fixedCurrency as string, to })
+            : null;
+        const converted = feeInOrderCurrency(row, to, rate);
+        return converted.ok ? converted.fee : null;
+    } catch {
+        return null;
+    }
+}

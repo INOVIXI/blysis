@@ -13,6 +13,8 @@ import { prisma, log } from "@/core/sdk/server";
 import { applyFiltersAsync, doActionAsync } from "@/core/sdk";
 import { chargeShortfall } from "./charge";
 import { ALREADY, OK, failed, refused } from "./payment-outcome";
+import { ledgerFigures } from "./payment-ledger";
+import { processorCutFor } from "./payment-fee-server";
 
 /** The columns of a `CreditTopUp` that settling one reads. */
 export interface TopUpRow {
@@ -22,6 +24,8 @@ export interface TopUpRow {
     amount: number | { toString(): string };
     /** The payment method's fee passed on, charged on top of `amount`. */
     fee?: number | { toString(): string } | null;
+    /** The part of `amount` that is tax. */
+    tax?: number | { toString(): string } | null;
     currency: string;
     status: string;
     /** A bonus campaign's credits, decided when the payment started. */
@@ -71,6 +75,13 @@ export async function settleCredits(settlement: PaymentSettlement, topUp: TopUpR
     // retry and a reload arriving together both found no row, and both
     // credited the account.
     const ledgerId = creditLedgerId(settlement.provider, settlement.providerRef);
+    const figures = ledgerFigures({
+        total: topUp.amount,
+        tax: topUp.tax,
+        fee: topUp.fee,
+        currency: topUp.currency,
+        cut: await processorCutFor(settlement.provider, topUp.currency),
+    });
 
     try {
         const credited = await prisma.$transaction(async (tx) => {
@@ -79,6 +90,19 @@ export async function settleCredits(settlement: PaymentSettlement, topUp: TopUpR
                 data: { status: "COMPLETED", providerRef: settlement.providerRef },
             });
             if (claimed.count === 0) return false;
+            // The money, in the same list an order's payment is in: a shop
+            // that sells credits takes most of what it takes here.
+            await tx.payment.create({
+                data: {
+                    topUpId: topUp.id,
+                    provider: settlement.provider,
+                    providerId: settlement.providerRef,
+                    amount: settlement.amount ?? charged,
+                    currency: (settlement.currency ?? topUp.currency).toLowerCase(),
+                    status: "COMPLETED",
+                    ...figures,
+                },
+            });
             // The wallet is another module's; the transaction is this one's,
             // and the deterministic id goes with the request so a duplicate
             // key still aborts it.
@@ -162,6 +186,7 @@ export async function refundTopUp(provider: string, providerRef: string): Promis
             data: { refundedAt: new Date() },
         });
         if (claimed.count === 0) return null;
+        await tx.payment.updateMany({ where: { topUpId: topUp.id }, data: { status: "REFUNDED" } });
         if (!topUp.userId) return 0;
         const holder = await tx.user.findUnique({ where: { id: topUp.userId }, select: { creditBalance: true } });
         const take = Math.min(given, Math.max(0, Math.floor(Number(holder?.creditBalance ?? 0))));

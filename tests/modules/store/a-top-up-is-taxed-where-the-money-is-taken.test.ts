@@ -35,6 +35,8 @@ const db = {
         create: vi.fn(async () => ({ id: "topup-1" })),
         updateMany: vi.fn(async () => ({ count: 1 })),
     },
+    // A settled top-up is written in the ledger; `every-payment-is-in-one-ledger.test.ts` reads what.
+    payment: { create: vi.fn(async () => ({})), updateMany: vi.fn(async () => ({ count: 1 })) },
     // No bonus campaign runs here: the tax is what is being read.
     creditBonusCampaign: { findMany: vi.fn(async () => []) },
     user: { findUnique: vi.fn(async () => ({ email: "buyer@example.com", username: "Steve" })) },

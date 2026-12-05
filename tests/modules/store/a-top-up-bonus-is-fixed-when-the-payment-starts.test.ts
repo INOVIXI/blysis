@@ -41,6 +41,8 @@ const db = {
         updateMany: vi.fn(async () => ({ count: 1 })),
         findFirst: vi.fn(async (): Promise<unknown> => null),
     },
+    // A settled top-up is written in the ledger; `every-payment-is-in-one-ledger.test.ts` reads what.
+    payment: { create: vi.fn(async () => ({})), updateMany: vi.fn(async () => ({ count: 1 })) },
     user: { findUnique: vi.fn(async (): Promise<unknown> => ({ email: "buyer@example.com", username: "Steve", creditBalance: 5000 })) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(db)),
 };

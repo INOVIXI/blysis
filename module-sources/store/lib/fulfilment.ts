@@ -25,6 +25,8 @@ import { payCommissionFor, takeBackCommission } from "./creator-commission";
 import { pastTheLimit } from "./availability-server";
 import { issueThankYouCoupon, readThankYouSettings, type ThankYouCoupon } from "./thank-you-coupon";
 import { pastCouponLimit } from "./coupon-limit";
+import { ledgerFigures } from "./payment-ledger";
+import { processorCutFor } from "./payment-fee-server";
 
 /** Thrown inside a settlement to roll it back: the order would pass a limit. */
 class PastTheLimit extends Error {
@@ -188,6 +190,13 @@ export async function settleOrder(settlement: PaymentSettlement): Promise<Paymen
     // there is nobody left to grant anything to.
     const buyerId = order.userId;
     const buyer = order.user;
+    const figures = ledgerFigures({
+        total: order.total,
+        tax: order.tax,
+        fee: order.paymentFee,
+        currency: order.currency,
+        cut: await processorCutFor(settlement.provider, order.currency),
+    });
     const granted = buyerId ? order.items.filter((item) => item.productId) : [];
     const productIds = [...new Set(granted.map((item) => item.productId as string))];
 
@@ -359,6 +368,7 @@ export async function settleOrder(settlement: PaymentSettlement): Promise<Paymen
                 amount: settlement.amount ?? charge?.amount ?? Number(order.total),
                 currency: (settlement.currency ?? charge?.currency ?? order.currency).toLowerCase(),
                 status: "COMPLETED",
+                ...figures,
                 ...(settlement.metadata ? { metadata: settlement.metadata } : {}),
             },
         });
@@ -492,12 +502,14 @@ export async function voidOrder(reference: string): Promise<PaymentOutcome> {
 /** The money went back, whether the buyer asked or the operator did. */
 export async function refundPayment(provider: string, providerRef: string): Promise<PaymentOutcome> {
     const payment = await prisma.payment.findFirst({ where: { provider, providerId: providerRef } });
-    // A top-up writes no payment row; its refund is found by the same reference.
-    if (!payment) return refundTopUp(provider, providerRef);
+    // A top-up's payment has no order, and one settled before top-ups were in
+    // the ledger has no row; its refund is found by the same reference.
+    if (!payment?.orderId) return refundTopUp(provider, providerRef);
     if (payment.status === "REFUNDED") return ALREADY;
+    const orderId = payment.orderId;
 
     const refundedOrder = await prisma.order.findUnique({
-        where: { id: payment.orderId },
+        where: { id: orderId },
         include: { items: true },
     });
 
@@ -510,7 +522,7 @@ export async function refundPayment(provider: string, providerRef: string): Prom
             data: { status: "REFUNDED" },
         });
         if (claimed.count === 0) return null;
-        await tx.order.update({ where: { id: payment.orderId }, data: { status: "REFUNDED" } });
+        await tx.order.update({ where: { id: orderId }, data: { status: "REFUNDED" } });
         if (!refundedOrder) return [] as GrantedRole[];
         // The creator's cut goes back with the money, in the same claim.
         await takeBackCommission(tx, refundedOrder);
@@ -523,7 +535,7 @@ export async function refundPayment(provider: string, providerRef: string): Prom
 
     await revokeRefundedRoles(refunded);
     // The cashback is the wallet's to take back; it hears of the refund here.
-    await announceOrderRefunded(payment.orderId);
+    await announceOrderRefunded(orderId);
     return OK;
 }
 
