@@ -123,14 +123,44 @@ export function isAdditiveAlterTable(sql: string): boolean {
     return upper.includes("ADD ");
 }
 
+/**
+ * An `AlterTable` in two: the columns it adds, and everything else it does.
+ *
+ * Prisma writes every change to one table as one statement, a clause to a
+ * line. A module that adds columns and lets an old one be empty therefore got
+ * a statement that is not additive, and skipping it whole took the new columns
+ * with it: the index and the foreign key Prisma writes after it name those
+ * columns, they are additive and were applied, and they failed on a column
+ * that was never added. No update of such a module could be installed.
+ *
+ * So the `ADD COLUMN` lines are applied and the rest is skipped and named, for
+ * the module's migration to do. Only Prisma's own layout is read: a clause
+ * that does not start its line is not taken apart, and the statement is
+ * skipped as it always was.
+ */
+function splitAlterTable(sql: string): { adds: string | null; rest: string | null } {
+    const head = /^(ALTER TABLE\s+(?:"[^"]+"\.)?"[^"]+")\s+/.exec(sql);
+    if (!head) return { adds: null, rest: sql };
+    const clauses = sql.slice(head[0].length).replace(/;\s*$/, "").split(/,\n/);
+    if (!clauses.every((clause) => /^(ADD|ALTER|DROP)\s/.test(clause))) return { adds: null, rest: sql };
+    const adds = clauses.filter((clause) => clause.startsWith("ADD COLUMN"));
+    const rest = clauses.filter((clause) => !clause.startsWith("ADD COLUMN"));
+    const statement = (kept: string[]) => (kept.length > 0 ? `${head[1]} ${kept.join(",\n")};` : null);
+    return { adds: statement(adds), rest: statement(rest) };
+}
+
 export function planFromScript(script: string): Plan {
     const apply: SqlStatement[] = [];
     const skip: SqlStatement[] = [];
 
     for (const statement of parseDiffScript(script)) {
-        const additive = ADDITIVE_OPERATIONS.has(statement.operation)
-            || (statement.operation === "AlterTable" && isAdditiveAlterTable(statement.sql));
-        (additive ? apply : skip).push(statement);
+        if (statement.operation === "AlterTable" && !isAdditiveAlterTable(statement.sql)) {
+            const { adds, rest } = splitAlterTable(statement.sql);
+            if (adds) apply.push({ operation: statement.operation, sql: adds });
+            if (rest) skip.push({ operation: statement.operation, sql: rest });
+            continue;
+        }
+        (ADDITIVE_OPERATIONS.has(statement.operation) || statement.operation === "AlterTable" ? apply : skip).push(statement);
     }
 
     return { apply, skip };
