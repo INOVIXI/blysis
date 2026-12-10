@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/core/lib/auth";
 import { ensureHooks } from "@/core/lib/hooks-bootstrap";
-import { isAdmin } from "@/core/lib/permissions";
+import { isAdmin, mayActOn } from "@/core/lib/permissions";
 import { prisma } from "@/core/lib/db";
 import { readJsonBody } from "@/core/lib/api-body";
 import { hashPassword } from "@/core/lib/password-hash";
@@ -23,24 +23,25 @@ const setPasswordSchema = z.object({
 type RouteParams = { params: Promise<{ id: string }> };
 
 /**
- * POST - an administrator gives a member a new password.
+ * POST - somebody who runs the members gives one of them a new password.
  *
  * A member who forgot theirs resets it by mail, and a fresh site often has no
  * mail set up, so this is the way back in that does not depend on it. It is
  * held to what a member's own password is held to, and it ends every session
  * the member has: whoever asked for it may be somebody whose account another
- * person is using. Another administrator's password, the caller's included,
- * is refused: an administrator changes their own from their profile, and the
- * panel is not a way into an equal's account.
+ * person is using. It takes `admin.users` and an account ranked below the
+ * caller's (`mayActOn`). Another administrator's password, the caller's
+ * included, is refused: an administrator changes their own from their
+ * profile, and the panel is not a way into an equal's account.
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
     await ensureHooks();
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     try {
         const { id } = await params;
+        if (!(await mayActOn(session.user.id, id, "admin.users"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         const body = await readJsonBody(request);
         if (body instanceof NextResponse) return body;
         const parsed = setPasswordSchema.safeParse(body);

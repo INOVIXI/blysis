@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pageParams, isAdmin, prisma } from "@/core/sdk/server";
+import { hasPermission, pageParams, prisma } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { canAccessForm } from "../../lib/can-access-form";
 import { SUBMISSION_STATES, type SubmissionState } from "../../lib/validations";
 
 // GET /api/v1/forms/submissions - list submissions.
 // Access:
-//   - admin / custom-forms.manage role perm → all forms
+//   - custom-forms.manage (every admin holds it) → all forms
 //   - users with a granular "custom-forms.form" view grant → only that form
 //     (a formId query param is required in this case)
 export async function GET(request: NextRequest) {
@@ -16,10 +16,9 @@ export async function GET(request: NextRequest) {
     const formId = request.nextUrl.searchParams.get("formId");
     const { page, limit, skip, take } = pageParams(request.nextUrl.searchParams, { defaultLimit: 50 });
 
-    const adminCheck = await isAdmin(session.user.id);
-    if (!adminCheck) {
-        // Non-admins must scope the listing to a single form and must have
-        // either the role perm or a granular grant on that specific form.
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) {
+        // Anybody else must scope the listing to a single form and hold a
+        // granular grant on that specific form.
         if (!formId) {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }

@@ -39,6 +39,8 @@ interface MemberRestrictionsProps {
     userId: string;
     restrictions: RestrictionRow[];
     scopes: string[];
+    /** Whether the reader may place and lift them, not only read them. */
+    editable: boolean;
     onChange: (restrictions: RestrictionRow[]) => void;
 }
 
@@ -52,7 +54,7 @@ function lapsed(row: RestrictionRow): boolean {
     return row.expiresAt !== null && new Date(row.expiresAt).getTime() <= Date.now();
 }
 
-export function MemberRestrictions({ userId, restrictions, scopes, onChange }: MemberRestrictionsProps) {
+export function MemberRestrictions({ userId, restrictions, scopes, editable, onChange }: MemberRestrictionsProps) {
     const t = useTranslations("admin");
     const dateTag = dateLocaleTag(useLocale());
 
@@ -110,15 +112,17 @@ export function MemberRestrictions({ userId, restrictions, scopes, onChange }: M
             <CardHeader>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                     <CardTitle>{t("restrictions_title")}</CardTitle>
-                    <Button variant="outline" size="sm" onClick={() => setOpen(!open)}>
-                        <Plus className="w-4 h-4" aria-hidden="true" />
-                        {t("restrictions_place")}
-                    </Button>
+                    {editable && (
+                        <Button variant="outline" size="sm" onClick={() => setOpen(!open)}>
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                            {t("restrictions_place")}
+                        </Button>
+                    )}
                 </div>
                 <p className="text-sm text-muted-foreground">{t("restrictions_hint")}</p>
             </CardHeader>
             <CardContent className="space-y-4">
-                {open && (
+                {editable && open && (
                     <div className="space-y-3 border border-border rounded-lg p-3">
                         <div>
                             <Label htmlFor="restriction-scope">{t("restrictions_scope")}</Label>
@@ -177,17 +181,19 @@ export function MemberRestrictions({ userId, restrictions, scopes, onChange }: M
                                 {row.reason ? ` - ${row.reason}` : ""}
                             </p>
                         </div>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={busy}
-                            onClick={async () => {
-                                if (await send("PATCH", { restrictionId: row.id })) toast.success(t("restrictions_lifted"));
-                            }}
-                        >
-                            <Undo2 className="w-4 h-4" aria-hidden="true" />
-                            {t("restrictions_lift")}
-                        </Button>
+                        {editable && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={busy}
+                                onClick={async () => {
+                                    if (await send("PATCH", { restrictionId: row.id })) toast.success(t("restrictions_lifted"));
+                                }}
+                            >
+                                <Undo2 className="w-4 h-4" aria-hidden="true" />
+                                {t("restrictions_lift")}
+                            </Button>
+                        )}
                     </div>
                 ))}
 

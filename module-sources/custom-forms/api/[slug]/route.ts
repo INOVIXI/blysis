@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { attachContentTranslations, challengeFieldsFrom, contentTranslationsInput, deleteContentTranslations, getClientIP, isAdmin, prisma, rateLimitForRoleAsync, readContentTranslations, readJsonBody, runChallenge, saveContentTranslations } from "@/core/sdk/server";
+import { attachContentTranslations, challengeFieldsFrom, contentTranslationsInput, deleteContentTranslations, getClientIP, hasPermission, prisma, rateLimitForRoleAsync, readContentTranslations, readJsonBody, runChallenge, saveContentTranslations } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { checkAnswers, formSubmissionSchema, formUpdateSchema, limitWithoutSignIn, storedFieldsSchema } from "../../lib/validations";
 import { usedAllowance } from "../../lib/allowance";
@@ -12,8 +12,8 @@ type RouteParams = { params: Promise<{ slug: string }> };
  * GET /api/v1/forms/[slug] - one form, read in `?locale=`.
  *
  * `scope=admin` is the builder's answer: the form as stored, closed or not,
- * with every language of its words, and refused to anybody who is not an
- * admin. The builder read the visitor's answer before, so a form an operator
+ * with every language of its words, and refused to anybody who does not
+ * keep the forms. The builder read the visitor's answer before, so a form an operator
  * closed could not be opened for editing.
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (query.get("scope") === "admin") {
         const session = await auth();
         if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         const stored = await prisma.customForm.findFirst({ where: { OR: [{ slug }, { id: slug }] } });
         if (!stored) return NextResponse.json({ error: "Form not found" }, { status: 404 });
         const [form] = await attachContentTranslations(prisma, FORM_TEXT, [stored]);
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const { slug } = await params;
     const form = await prisma.customForm.findFirst({ where: { OR: [{ slug }, { id: slug }] } });
@@ -229,7 +229,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const { slug } = await params;
     const form = await prisma.customForm.findFirst({ where: { OR: [{ slug }, { id: slug }] } });

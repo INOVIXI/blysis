@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateSlug } from "@/core/sdk";
-import { contentTranslationsInput, isAdmin, prisma, readJsonBody, saveContentTranslations, translateContent } from "@/core/sdk/server";
+import { contentTranslationsInput, hasPermission, prisma, readJsonBody, saveContentTranslations, translateContent } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { formCreateSchema, limitWithoutSignIn } from "../lib/validations";
 import { FORM_TEXT, formTextLimits } from "../lib/form-text";
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     if (query.get("scope") === "admin") {
         const session = await auth();
         if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         const all = await prisma.customForm.findMany({
             select: { id: true, title: true, slug: true, description: true, isActive: true },
             orderBy: { createdAt: "desc" },
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const jsonBody = await readJsonBody(request);
     if (jsonBody instanceof NextResponse) return jsonBody;

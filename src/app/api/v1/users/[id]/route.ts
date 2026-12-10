@@ -3,7 +3,8 @@ import { wouldStrandTheSite } from "@/core/lib/last-administrator";
 import { ensureHooks } from "@/core/lib/hooks-bootstrap";
 import { auth } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { isAdmin } from "@/core/lib/permissions";
+import { hasPermission, isAdmin, mayActOn, mayAssignRole } from "@/core/lib/permissions";
+import { grantRole, revokeRole } from "@/core/lib/roles";
 import { logActivity } from "@/core/lib/activity-log";
 import { readJsonBody } from "@/core/lib/api-body";
 import { usernameTaken } from "@/core/lib/username-taken";
@@ -27,7 +28,13 @@ const adminUpdateUserSchema = z.object({
 
 type RouteParams = { params: Promise<{ id: string }> };
 
-// GET /api/v1/users/[id]
+/**
+ * GET /api/v1/users/[id] - one member, for whoever may open the member list.
+ *
+ * `can` says what else the reader may do with this account, so the screen
+ * offers only that. Changing it is a question of rank as much as of
+ * permission: see `mayActOn`.
+ */
 export async function GET(request: NextRequest, { params }: RouteParams) {
     await ensureHooks();
     const session = await auth();
@@ -35,8 +42,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const adminCheck = await isAdmin(session.user.id);
-    if (!adminCheck) {
+    if (!(await hasPermission(session.user.id, "admin.users"))) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -58,13 +64,33 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ user });
+        // Taking a copy of everything a member has, deleting them and signing
+        // in as them stay with administrators: each is the whole account at
+        // once, and none of them is member support.
+        const [edit, administer] = await Promise.all([
+            mayActOn(session.user.id, id, "admin.users"),
+            isAdmin(session.user.id),
+        ]);
+        return NextResponse.json({ user, can: { edit, export: administer, delete: administer, impersonate: administer } });
     } catch {
         return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
 }
 
-// PATCH /api/v1/users/[id] - Update user (admin)
+/**
+ * PATCH /api/v1/users/[id] - change a member's account under `admin.users`.
+ *
+ * Only an account ranked below the caller's, and only to a role ranked below
+ * it: `mayActOn` and `mayAssignRole` say why. An administrator is held to
+ * neither.
+ *
+ * `roleId` is the role the member wears, as the panel shows it, and changing
+ * it changes what they hold. It used to write the column alone, which is a
+ * cache of the top of the roles held: the badge changed, the permissions did
+ * not, and the next grant from anywhere put the old badge back. The role
+ * chosen is granted and the one it replaces is taken away, unless that was
+ * the default role every member stands on.
+ */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
     await ensureHooks();
     const session = await auth();
@@ -72,13 +98,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const adminCheck = await isAdmin(session.user.id);
-    if (!adminCheck) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
     try {
         const { id } = await params;
+        if (!(await mayActOn(session.user.id, id, "admin.users"))) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
         const body = await readJsonBody(request);
         if (body instanceof NextResponse) return body;
 
@@ -115,12 +139,18 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
         const data: Record<string, unknown> = {};
 
-        if (fields.roleId) {
-            const role = await prisma.role.findUnique({ where: { id: fields.roleId } });
+        const changesRole = fields.roleId !== undefined && fields.roleId !== (existing.roleId ?? "");
+        if (changesRole && fields.roleId) {
+            const role = await prisma.role.findUnique({
+                where: { id: fields.roleId },
+                select: { name: true, priority: true },
+            });
             if (!role) {
                 return NextResponse.json({ error: "Role not found" }, { status: 400 });
             }
-            data.roleId = fields.roleId;
+            if (!(await mayAssignRole(session.user.id, role))) {
+                return NextResponse.json({ error: "Forbidden", code: "role_above_your_own" }, { status: 403 });
+            }
         }
 
         if (fields.username) {
@@ -145,6 +175,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
             data.bannedAt = fields.isBanned ? new Date() : null;
         }
 
+        if (changesRole) {
+            if (fields.roleId) await grantRole(id, fields.roleId, { source: "manual" });
+            const replaced = existing.roleId
+                ? await prisma.role.findUnique({ where: { id: existing.roleId }, select: { isDefault: true } })
+                : null;
+            if (existing.roleId && replaced && !replaced.isDefault) await revokeRole(id, existing.roleId);
+        }
+
         const user = await prisma.user.update({
             where: { id },
             data,
@@ -158,7 +196,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         });
 
         // Audit log
-        if (fields.roleId && existing.roleId !== fields.roleId) {
+        if (changesRole) {
             logActivity({
                 userId: session.user.id,
                 action: "user.role.change",

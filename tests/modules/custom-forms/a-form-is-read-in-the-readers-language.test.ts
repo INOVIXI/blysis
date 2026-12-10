@@ -27,7 +27,7 @@ vi.mock("@/core/sdk/server", async () => {
     return {
         ...translations,
         prisma: db,
-        isAdmin: async () => admin.value,
+        hasPermission: async () => admin.value,
         readJsonBody: async () => body.value,
         getClientIP: () => "127.0.0.1",
         rateLimitForRoleAsync: async () => true,

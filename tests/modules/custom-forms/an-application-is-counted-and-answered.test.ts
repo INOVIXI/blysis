@@ -14,6 +14,8 @@ import { fakeTable, fakeTransaction } from "../game-connect/fake-prisma";
 
 let session: { user: { id: string; role?: string } } | null = null;
 let admins = new Set<string>();
+// Members whose role holds `custom-forms.manage` without being an admin.
+let keepers = new Set<string>();
 
 const forms = fakeTable(() => ({
     description: null,
@@ -36,6 +38,12 @@ submissions.findMany = vi.fn(async (args: Parameters<typeof listSubmissions>[0] 
         const form = forms.table.rows.find((f) => f.id === source.formId) ?? {};
         return { ...row, form: Object.fromEntries(Object.keys(relation.select).map((key) => [key, form[key]])) };
     });
+});
+// The panel's list counts every state; the fake counts the rows it holds.
+(submissions as unknown as { groupBy: unknown }).groupBy = vi.fn(async () => {
+    const counts = new Map<string, number>();
+    for (const row of submissions.table.rows) counts.set(String(row.status), (counts.get(String(row.status)) ?? 0) + 1);
+    return [...counts].map(([status, n]) => ({ status, _count: { _all: n } }));
 });
 const users = fakeTable();
 const executeRaw = vi.fn(async () => 0);
@@ -60,6 +68,8 @@ vi.mock("@/core/sdk/server", async () => ({
     saveContentTranslations: async () => undefined,
     contentTranslationsInput: (await vi.importActual<typeof import("@/core/lib/content-translations")>("@/core/lib/content-translations")).contentTranslationsInput,
     isAdmin: async (id: string) => admins.has(id),
+    hasPermission: async (id: string, name: string) => admins.has(id) || (name === "custom-forms.manage" && keepers.has(id)),
+    hasResourcePermission: async () => false,
     readJsonBody: async (request: Request) => request.json(),
     rateLimitForRoleAsync: async () => true,
     getClientIP: () => "127.0.0.1",
@@ -76,6 +86,7 @@ const formsRoute = await import("@/modules/custom-forms/api/route");
 const submissionRoute = await import("@/modules/custom-forms/api/submissions/[id]/route");
 const mineRoute = await import("@/modules/custom-forms/api/submissions/mine/route");
 const allowancesRoute = await import("@/modules/custom-forms/api/[slug]/allowances/route");
+const submissionsRoute = await import("@/modules/custom-forms/api/submissions/route");
 
 const FIELDS = [{ name: "why", type: "textarea", label: "Why", required: true }];
 
@@ -100,6 +111,7 @@ beforeEach(() => {
     users.table.rows = [{ id: "admin", username: "Admin" }, { id: "m1", username: "Member" }];
     session = null;
     admins = new Set(["admin"]);
+    keepers = new Set(["keeper"]);
     forms.table.rows.push({
         id: "f1", title: "Staff application", slug: "staff", fields: FIELDS, isActive: true,
         description: null, requireSignIn: true, submissionLimit: 1, limitPeriodStart: null,
@@ -297,5 +309,41 @@ describe("a member's own submissions", () => {
         const res = await formRoute.GET(request("/api/v1/forms/staff"), slugParams("staff"));
         const body = await res.json();
         expect(body.viewer).toEqual({ signedIn: false });
+    });
+});
+
+/*
+ * The forms are a job an operator hands out. A role given
+ * `custom-forms.manage` opened the screens, because the panel reads the
+ * permission, and was then refused by every endpoint behind them, because
+ * those asked whether the reader was an administrator.
+ */
+describe("somebody who keeps the forms without being an administrator", () => {
+    beforeEach(() => {
+        submissions.table.rows.push({ id: "s1", formId: "f1", userId: "m1", data: { why: "x" }, status: "new", reviewNote: null, createdAt: new Date() });
+    });
+
+    it("reads every form and every submission", async () => {
+        session = { user: { id: "keeper" } };
+        const list = await formsRoute.GET(request("/api/v1/forms?scope=admin"));
+        expect(list.status).toBe(200);
+        const one = await formRoute.GET(request("/api/v1/forms/staff?scope=admin"), slugParams("staff"));
+        expect(one.status).toBe(200);
+        const all = await submissionsRoute.GET(request("/api/v1/forms/submissions"));
+        expect(all.status).toBe(200);
+        expect((await all.json()).submissions.map((row: { id: string }) => row.id)).toContain("s1");
+    });
+
+    it("answers a submission", async () => {
+        session = { user: { id: "keeper" } };
+        const res = await submissionRoute.PATCH(request("/api/v1/forms/submissions/s1", "PATCH", { status: "approved" }), idParams("s1"));
+        expect(res.status).toBe(200);
+        expect(submissions.table.rows[0].status).toBe("approved");
+    });
+
+    it("is still somebody the forms refuse when the role does not hold it", async () => {
+        session = { user: { id: "m1" } };
+        expect((await formsRoute.GET(request("/api/v1/forms?scope=admin"))).status).toBe(403);
+        expect((await submissionsRoute.GET(request("/api/v1/forms/submissions"))).status).toBe(403);
     });
 });

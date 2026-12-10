@@ -53,7 +53,12 @@ vi.mock("@/core/lib/session-registry", () => ({
     callerSessionTokenId: async () => null,
     revokeSessionsFor: async () => undefined,
 }));
-vi.mock("@/core/lib/permissions", () => ({ isAdmin: async () => true }));
+vi.mock("@/core/lib/permissions", () => ({
+    isAdmin: async () => true,
+    hasPermission: async () => true,
+    mayActOn: async () => true,
+    mayAssignRole: async () => true,
+}));
 vi.mock("@/core/lib/last-administrator", () => ({ wouldStrandTheSite: async () => false }));
 
 const { POST: register } = await import("@/app/api/v1/auth/register/route");

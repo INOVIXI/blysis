@@ -5,7 +5,7 @@ import { readJsonBody } from "@/core/lib/api-body";
 import { apiError, apiSuccess } from "@/core/lib/api-utils";
 import { auth } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { isAdmin } from "@/core/lib/permissions";
+import { hasPermission, mayActOn } from "@/core/lib/permissions";
 import { checkNewRestriction, lift } from "@/core/lib/restrictions";
 import { restrictionsOn } from "@/core/lib/restrictions-server";
 
@@ -24,10 +24,20 @@ import { restrictionsOn } from "@/core/lib/restrictions-server";
  */
 type RouteParams = { params: Promise<{ id: string }> };
 
-async function requireAdmin() {
+/**
+ * Keeping somebody out is moderation, and answers to that permission. The
+ * member's page reads the scopes as well, and a reader without it is shown
+ * the restrictions with no way to change them. Placing or lifting one also
+ * takes a member ranked below the caller (`mayActOn`): a moderator keeping
+ * their superior out of the tickets is not moderation.
+ */
+async function requireModerator(memberId?: string) {
     const session = await auth();
     if (!session?.user?.id) return { error: apiError("Unauthorized", 401) };
-    if (!(await isAdmin(session.user.id))) return { error: apiError("Forbidden", 403) };
+    const allowed = memberId
+        ? await mayActOn(session.user.id, memberId, "admin.moderation")
+        : await hasPermission(session.user.id, "admin.moderation");
+    if (!allowed) return { error: apiError("Forbidden", 403) };
     return { session };
 }
 
@@ -39,10 +49,10 @@ const placeSchema = z.object({
 });
 
 export async function POST(request: NextRequest, { params }: RouteParams) {
-    const guard = await requireAdmin();
+    const { id } = await params;
+    const guard = await requireModerator(id);
     if (guard.error) return guard.error;
 
-    const { id } = await params;
     const body = await readJsonBody(request);
     if (body instanceof NextResponse) return body;
     const parsed = placeSchema.safeParse(body);
@@ -83,10 +93,10 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 const liftSchema = z.object({ restrictionId: z.string().min(1).max(64) });
 
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
-    const guard = await requireAdmin();
+    const { id } = await params;
+    const guard = await requireModerator(id);
     if (guard.error) return guard.error;
 
-    const { id } = await params;
     const body = await readJsonBody(request);
     if (body instanceof NextResponse) return body;
     const parsed = liftSchema.safeParse(body);
@@ -126,7 +136,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  * changes with what is installed, and core is not allowed to know their names.
  */
 export async function GET() {
-    const guard = await requireAdmin();
+    const guard = await requireModerator();
     if (guard.error) return guard.error;
 
     const used = await prisma.userRestriction.groupBy({

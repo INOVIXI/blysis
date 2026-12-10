@@ -2,7 +2,7 @@ import { Link } from "@/core/lib/i18n/navigation";
 import { redirect } from "@/core/lib/i18n/navigation";
 import { getSession } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { canOpenAdminPage } from "@/core/lib/permissions";
+import { canOpenAdminPage, isAdmin } from "@/core/lib/permissions";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/core/components/ui/card";
 import { formatDate } from "@/core/lib/utils";
@@ -75,6 +75,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
         redirect({ href: "/admin", locale });
     }
 
+    // The list opens to `admin.users`. The quick role box on each row is an
+    // administrator's; anybody else changes a role on the member's own page,
+    // which offers only the roles below their own.
+    const mayChangeRoles = await isAdmin(session.user.id);
+
     const sp = await searchParams;
     const requestedPage = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
     const term = (sp.q ?? "").trim();
@@ -136,11 +141,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                                             </td>
                                             <td className="py-3 px-4 text-muted-foreground">{user.email}</td>
                                             <td className="py-3 px-4">
-                                                <UserRoleSelect
-                                                    userId={user.id}
-                                                    currentRoleId={user.roleId || ""}
-                                                    roles={roles.map((r) => ({ id: r.id, name: r.name, displayName: r.displayName, color: r.color }))}
-                                                />
+                                                {mayChangeRoles ? (
+                                                    <UserRoleSelect
+                                                        userId={user.id}
+                                                        currentRoleId={user.roleId || ""}
+                                                        roles={roles.map((r) => ({ id: r.id, name: r.name, displayName: r.displayName, color: r.color }))}
+                                                    />
+                                                ) : (
+                                                    <span className="text-sm">{roles.find((r) => r.id === user.roleId)?.displayName ?? t("users_noRole")}</span>
+                                                )}
                                             </td>
                                             <td className="py-3 px-4 text-muted-foreground">
                                                 {formatDate(user.createdAt, undefined, dateTag)}

@@ -54,6 +54,7 @@ export function CustomerView({ userId }: { userId: string }) {
     const [scopes, setScopes] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
+    const [mayRestrict, setMayRestrict] = useState(false);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -65,6 +66,9 @@ export function CustomerView({ userId }: { userId: string }) {
             ]);
             if (!view.ok) throw new Error("view");
             setData(await view.json());
+            // The scopes are read by whoever may place a restriction, so an
+            // answer is also the screen's way of knowing it may offer one.
+            setMayRestrict(suggestions.ok);
             if (suggestions.ok) {
                 const body = await suggestions.json();
                 setScopes(body?.data?.scopes ?? []);
@@ -127,6 +131,7 @@ export function CustomerView({ userId }: { userId: string }) {
                 userId={userId}
                 restrictions={data.restrictions}
                 scopes={scopes}
+                editable={mayRestrict}
                 onChange={(restrictions) => setData({ ...data, restrictions })}
             />
 

@@ -28,7 +28,12 @@ const logged: Array<{ action: string; entityId?: string }> = [];
 vi.mock("@/core/lib/auth", () => ({
     auth: async () => (caller ? { user: { id: caller } } : null),
 }));
-vi.mock("@/core/lib/permissions", () => ({ isAdmin: async (id: string) => admins.has(id) }));
+vi.mock("@/core/lib/permissions", () => ({
+    isAdmin: async (id: string) => admins.has(id),
+    // Nobody here holds `admin.users` without being an administrator; the
+    // ranks are `the-member-screens-answer-to-their-permission`'s to test.
+    mayActOn: async (actor: string) => admins.has(actor),
+}));
 vi.mock("@/core/lib/db", () => ({
     prisma: {
         user: {

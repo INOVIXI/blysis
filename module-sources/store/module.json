@@ -2,7 +2,7 @@
   "id": "store",
   "name": "Store Module",
   "description": "Complete e-commerce functionality with products, categories, cart and orders",
-  "version": "2.57.3",
+  "version": "2.58.0",
   "coreVersion": "^5.44.0",
   "category": "commerce",
   "author": "Blysis Team",
@@ -19,6 +19,10 @@
     {
       "name": "store.orders",
       "labelKey": "store.perm_orders"
+    },
+    {
+      "name": "store.payments",
+      "labelKey": "store.perm_payments"
     }
   ],
   "hookListeners": [
@@ -393,14 +397,14 @@
       "path": "/settings/payments",
       "icon": "DollarSign",
       "group": "commerce",
-      "permission": "store.manage"
+      "permission": "store.payments"
     },
     {
       "label": "Payment Fees",
       "path": "/settings/payment-fees",
       "icon": "Receipt",
       "group": "commerce",
-      "permission": "store.manage"
+      "permission": "store.payments"
     },
     {
       "label": "Bulk Discounts",
@@ -552,7 +556,7 @@
     {
       "path": "/settings/payments",
       "component": "pages/admin/settings/payments/page.tsx",
-      "permission": "store.manage"
+      "permission": "store.payments"
     },
     {
       "path": "/bulk-discounts",
@@ -587,7 +591,7 @@
     {
       "path": "/settings/payment-fees",
       "component": "pages/admin/settings/payment-fees/page.tsx",
-      "permission": "store.manage"
+      "permission": "store.payments"
     },
     {
       "path": "/store/sales",
@@ -871,7 +875,7 @@
       "path": "/store/admin/payment-fees",
       "handler": "api/admin/payment-fees/route.ts",
       "description": "Read and set the fee each payment method passes on to the buyer (admin).",
-      "permission": "store.manage"
+      "permission": "store.payments"
     },
     {
       "path": "/store/campaigns",
@@ -1948,7 +1952,8 @@
         "adm_variantRemove": "Remove variant",
         "adm_variantRemoveConfirm": "Remove this variant? A variant somebody already bought stays in their order and is only switched off.",
         "adm_variantMoveUp": "Move up",
-        "adm_variantMoveDown": "Move down"
+        "adm_variantMoveDown": "Move down",
+        "perm_payments": "Payment settings and fees"
       },
       "cart": {
         "title": "Shopping Cart",
@@ -3036,7 +3041,8 @@
         "adm_variantRemove": "Seçeneği kaldır",
         "adm_variantRemoveConfirm": "Bu seçenek kaldırılsın mı? Daha önce satın alınmış bir seçenek siparişte kalır ve yalnızca satıştan kalkar.",
         "adm_variantMoveUp": "Yukarı taşı",
-        "adm_variantMoveDown": "Aşağı taşı"
+        "adm_variantMoveDown": "Aşağı taşı",
+        "perm_payments": "Ödeme ayarlarını ve komisyonları yönetebilir"
       },
       "cart": {
         "title": "Alışveriş Sepeti",
@@ -4124,7 +4130,8 @@
         "adm_variantRemove": "Variantı sil",
         "adm_variantRemoveConfirm": "Bu variant silinsin? Artıq alınmış variant sifarişdə qalır və yalnız satışdan çıxarılır.",
         "adm_variantMoveUp": "Yuxarı köçür",
-        "adm_variantMoveDown": "Aşağı köçür"
+        "adm_variantMoveDown": "Aşağı köçür",
+        "perm_payments": "Ödəniş ayarları və komissiyalar"
       },
       "cart": {
         "title": "Alış-veriş səbəti",
@@ -5212,7 +5219,8 @@
         "adm_variantRemove": "Variante entfernen",
         "adm_variantRemoveConfirm": "Diese Variante entfernen? Eine bereits gekaufte Variante bleibt in der Bestellung und wird nur abgeschaltet.",
         "adm_variantMoveUp": "Nach oben",
-        "adm_variantMoveDown": "Nach unten"
+        "adm_variantMoveDown": "Nach unten",
+        "perm_payments": "Zahlungseinstellungen und Gebühren"
       },
       "cart": {
         "title": "Warenkorb",
@@ -6300,7 +6308,8 @@
         "adm_variantRemove": "Quitar variante",
         "adm_variantRemoveConfirm": "¿Quitar esta variante? Una variante que alguien ya compró sigue en su pedido y solo se desactiva.",
         "adm_variantMoveUp": "Subir",
-        "adm_variantMoveDown": "Bajar"
+        "adm_variantMoveDown": "Bajar",
+        "perm_payments": "Ajustes de pago y comisiones"
       },
       "cart": {
         "title": "Carrito de compra",
@@ -7388,7 +7397,8 @@
         "adm_variantRemove": "Eemalda variant",
         "adm_variantRemoveConfirm": "Kas eemaldada see variant? Juba ostetud variant jääb tellimusse ja lülitatakse ainult välja.",
         "adm_variantMoveUp": "Liiguta üles",
-        "adm_variantMoveDown": "Liiguta alla"
+        "adm_variantMoveDown": "Liiguta alla",
+        "perm_payments": "Makseseaded ja tasud"
       },
       "cart": {
         "title": "Ostukorv",
@@ -8476,7 +8486,8 @@
         "adm_variantRemove": "Retirer la variante",
         "adm_variantRemoveConfirm": "Retirer cette variante ? Une variante déjà achetée reste dans la commande et est seulement désactivée.",
         "adm_variantMoveUp": "Monter",
-        "adm_variantMoveDown": "Descendre"
+        "adm_variantMoveDown": "Descendre",
+        "perm_payments": "Paramètres de paiement et frais"
       },
       "cart": {
         "title": "Panier",
@@ -9564,7 +9575,8 @@
         "adm_variantRemove": "Rimuovi variante",
         "adm_variantRemoveConfirm": "Rimuovere questa variante? Una variante già acquistata resta nell'ordine e viene solo disattivata.",
         "adm_variantMoveUp": "Sposta su",
-        "adm_variantMoveDown": "Sposta giù"
+        "adm_variantMoveDown": "Sposta giù",
+        "perm_payments": "Impostazioni di pagamento e commissioni"
       },
       "cart": {
         "title": "Carrello",
@@ -10652,7 +10664,8 @@
         "adm_variantRemove": "Usuń wariant",
         "adm_variantRemoveConfirm": "Usunąć ten wariant? Wariant, który ktoś już kupił, zostaje w jego zamówieniu i jest tylko wyłączany.",
         "adm_variantMoveUp": "Przesuń w górę",
-        "adm_variantMoveDown": "Przesuń w dół"
+        "adm_variantMoveDown": "Przesuń w dół",
+        "perm_payments": "Ustawienia płatności i opłaty"
       },
       "cart": {
         "title": "Koszyk",
@@ -11740,7 +11753,8 @@
         "adm_variantRemove": "Remover variante",
         "adm_variantRemoveConfirm": "Remover esta variante? Uma variante que alguém já comprou fica na encomenda e é apenas desativada.",
         "adm_variantMoveUp": "Mover para cima",
-        "adm_variantMoveDown": "Mover para baixo"
+        "adm_variantMoveDown": "Mover para baixo",
+        "perm_payments": "Configurações de pagamento e taxas"
       },
       "cart": {
         "title": "Carrinho de compras",
@@ -12828,7 +12842,8 @@
         "adm_variantRemove": "Удалить вариант",
         "adm_variantRemoveConfirm": "Удалить этот вариант? Уже купленный вариант остаётся в заказе и только отключается.",
         "adm_variantMoveUp": "Вверх",
-        "adm_variantMoveDown": "Вниз"
+        "adm_variantMoveDown": "Вниз",
+        "perm_payments": "Настройки оплаты и комиссии"
       },
       "cart": {
         "title": "Корзина",
@@ -13916,7 +13931,8 @@
         "adm_variantRemove": "删除规格",
         "adm_variantRemoveConfirm": "删除此规格？已被购买的规格会保留在订单中，只会被停用。",
         "adm_variantMoveUp": "上移",
-        "adm_variantMoveDown": "下移"
+        "adm_variantMoveDown": "下移",
+        "perm_payments": "支付设置和手续费"
       },
       "cart": {
         "title": "购物车",

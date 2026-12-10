@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { isAdmin } from "@/core/lib/permissions";
+import { hasPermission, isAdmin } from "@/core/lib/permissions";
 import { PER_PAGE_USERS, USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH } from "@/core/lib/constants";
 import { hashPassword } from "@/core/lib/password-hash";
 import { getHashAlgorithm } from "@/core/lib/security-settings";
@@ -26,7 +26,21 @@ const createUserSchema = z.object({
     roleId: z.string().max(64).optional().nullable(),
 });
 
-// GET /api/v1/users - List users (admin only)
+/** The most names one lookup answers with. */
+const LOOKUP_LIMIT = 10;
+
+/**
+ * GET /api/v1/users - the members, for `admin.users`; or a lookup by name.
+ *
+ * Every "which member?" field in the panel types into this endpoint, and
+ * those fields sit on screens that answer to many permissions: an order
+ * placed for somebody, credits given to somebody, a warning written to
+ * somebody. Asking for `admin.users` refused all of them to a role that was
+ * given the screen and not the member list. So anybody who may open the
+ * panel may look a member up by name, and is told their id and name and
+ * nothing else, a few at a time. The list itself, with addresses, stays with
+ * `admin.users`.
+ */
 export async function GET(request: NextRequest) {
     try {
         const session = await auth();
@@ -35,14 +49,23 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const adminCheck = await isAdmin(session.user.id);
-        if (!adminCheck) {
-            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        const searchParams = request.nextUrl.searchParams;
+        const search = (searchParams.get("search") || "").trim();
+
+        if (!(await hasPermission(session.user.id, "admin.users"))) {
+            if (!search || !(await hasPermission(session.user.id, "admin.access"))) {
+                return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            }
+            const found = await prisma.user.findMany({
+                where: { username: { contains: search, mode: "insensitive" } },
+                select: { id: true, username: true },
+                take: LOOKUP_LIMIT,
+                orderBy: { username: "asc" },
+            });
+            return NextResponse.json({ users: found });
         }
 
-        const searchParams = request.nextUrl.searchParams;
         const { page, limit, skip, take } = pageParams(searchParams, { defaultLimit: PER_PAGE_USERS });
-        const search = searchParams.get("search") || "";
 
         const where = search
             ? {

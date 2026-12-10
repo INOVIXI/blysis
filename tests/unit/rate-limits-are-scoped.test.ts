@@ -31,7 +31,9 @@ const ROOT = path.resolve(__dirname, "../..");
 
 const HANDLER = /export (?:async function|const) (GET|POST|PATCH|PUT|DELETE)\b/g;
 const HAS_LIMIT = /rateLimit\w*\(|withRateLimit/;
-const ADMIN_ONLY = /isAdmin|isStaff|hasPermission|hasResourcePermission|denyUnlessAdmin|requireAdmin/;
+// `mayActOn` is a permission check with a rank on top, for writes to another
+// member's account: as staff-only as `hasPermission`.
+const ADMIN_ONLY = /isAdmin|isStaff|hasPermission|hasResourcePermission|mayActOn|denyUnlessAdmin|requireAdmin/;
 const AUTHENTICATED = /await auth\(\)/;
 
 type Handler = { file: string; verb: string; body: string; head: string };
@@ -94,6 +96,17 @@ describe("rate limits", () => {
 
     it("leaves no signed-in write path without one", () => {
         expect(unlimitedUserWrites(handlers).join("\n")).toBe("");
+    });
+
+    it("counts a write to a member's account behind a rank check as staff-only", () => {
+        const route = (check: string) => splitHandlers("fixture/route.ts", [
+            "export async function PATCH() {",
+            "    const session = await auth();",
+            `    ${check}`,
+            "}",
+        ].join("\n"));
+        expect(unlimitedUserWrites(route("if (!(await mayActOn(session.user.id, id, \"admin.users\"))) return refused;"))).toEqual([]);
+        expect(unlimitedUserWrites(route("return save();"))).toEqual(["fixture/route.ts PATCH"]);
     });
 
     it("gives every withRateLimit call a fixed scope", () => {

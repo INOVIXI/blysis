@@ -33,7 +33,8 @@ const feeRowSchema = z.object({
 async function refused(): Promise<NextResponse | string> {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await hasPermission(session.user.id, "store.manage"))) {
+    // The money settings, held apart from the catalogue `store.manage` opens.
+    if (!(await hasPermission(session.user.id, "store.payments"))) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     return session.user.id;

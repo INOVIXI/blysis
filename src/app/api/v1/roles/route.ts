@@ -2,20 +2,26 @@ import { NextRequest, NextResponse } from "next/server";
 import { safeRoleCss } from "@/core/lib/role-css";
 import { auth } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { isAdmin } from "@/core/lib/permissions";
+import { hasAnyPermission, isAdmin, mayAssignRole } from "@/core/lib/permissions";
 import { roleSchema } from "@/core/lib/validations";
 import { logActivity } from "@/core/lib/activity-log";
 import { readJsonBody } from "@/core/lib/api-body";
 
-// GET /api/v1/roles - List all roles
+/**
+ * GET /api/v1/roles - every role, for the roles screen and for the member
+ * screens that hand roles out.
+ *
+ * `assignable` says whether the reader may hand that role to somebody, which
+ * only a role below their own is (`mayAssignRole`). A member screen offers
+ * those alone rather than a list that refuses half of what it shows.
+ */
 export async function GET() {
     const session = await auth();
     if (!session?.user?.id) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const adminCheck = await isAdmin(session.user.id);
-    if (!adminCheck) {
+    if (!(await hasAnyPermission(session.user.id, ["admin.roles", "admin.users"]))) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -26,8 +32,13 @@ export async function GET() {
         },
         orderBy: { priority: "desc" },
     });
+    const readerId = session.user.id;
+    const ranked = await Promise.all(roles.map(async (role) => ({
+        ...role,
+        assignable: await mayAssignRole(readerId, role),
+    })));
 
-    return NextResponse.json({ roles });
+    return NextResponse.json({ roles: ranked });
 }
 
 // POST /api/v1/roles - Create role

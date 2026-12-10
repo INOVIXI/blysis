@@ -201,6 +201,46 @@ export async function isAdmin(userId: string, sessionRole?: string): Promise<boo
 }
 
 /**
+ * Whether one member may change another's account under `permission`.
+ *
+ * The permission is the job: `admin.users` lets a role edit members. The
+ * ranks are what keep the job from being a way up. A role that may change
+ * an account above its own, or level with it, may change its own superior's
+ * email and then their password, and the permission an operator handed out
+ * for member support becomes the administrator's account. So the member
+ * acted on has to rank below the one acting, and an administrator is acted
+ * on by administrators alone. Nobody ranks below themselves, so the panel
+ * is no way to change one's own account either: that is the profile's job.
+ */
+export async function mayActOn(actorId: string, targetId: string, permission: string): Promise<boolean> {
+    const [actor, target] = await Promise.all([resolveRoles(actorId), resolveRoles(targetId)]);
+    if (actor.isAdmin) return true;
+    if (!actor.permissions.has(permission)) return false;
+    if (target.isAdmin) return false;
+    return actor.priority > target.priority;
+}
+
+/** What a role has to say for itself to be handed out: its name and rank. */
+export interface RankedRole {
+    name: string;
+    priority: number;
+}
+
+/**
+ * Whether this member may hand a role out.
+ *
+ * Only a role below their own: one level with it, or above, is a way for
+ * somebody to promote a friend to their own rank and that friend to promote
+ * them past it. The administrator role is handed out by administrators.
+ */
+export async function mayAssignRole(actorId: string, role: RankedRole): Promise<boolean> {
+    const actor = await resolveRoles(actorId);
+    if (actor.isAdmin) return true;
+    if (role.name === "admin") return false;
+    return role.priority < actor.priority;
+}
+
+/**
  * Staff = admin, or a role that has reached `STAFF_ROLE_PRIORITY`.
  *
  * The fast path used to accept the role *name* "moderator", which is not what

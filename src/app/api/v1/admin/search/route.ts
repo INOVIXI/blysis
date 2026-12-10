@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ensureHooks } from "@/core/lib/hooks-bootstrap";
 import { auth } from "@/core/lib/auth";
 import { prisma } from "@/core/lib/db";
-import { isAdmin } from "@/core/lib/permissions";
+import { hasPermission } from "@/core/lib/permissions";
 import { applyFiltersAsync } from "@/core/lib/hooks";
 
 interface SearchResult {
@@ -43,7 +43,10 @@ export async function GET(request: NextRequest) {
     await ensureHooks();
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // The search is the panel's, so whoever may open the panel may use it.
+    // What it finds is narrowed to what the reader could open: a member is
+    // a result only for somebody who may read the member list.
+    if (!(await hasPermission(session.user.id, "admin.access"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const q = request.nextUrl.searchParams.get("q")?.trim() || "";
     if (q.length < 2) return NextResponse.json({ results: [] });
@@ -51,26 +54,28 @@ export async function GET(request: NextRequest) {
     const results: SearchResult[] = [];
 
     // 1. Users (top 5)
-    try {
-        const users = await prisma.user.findMany({
-            where: { OR: [
-                { username: { contains: q, mode: "insensitive" } },
-                { email: { contains: q, mode: "insensitive" } },
-            ] },
-            select: { id: true, username: true, email: true },
-            take: 5,
-        });
-        for (const u of users) {
-            results.push({
-                type: "user",
-                id: u.id,
-                title: u.username,
-                subtitle: u.email,
-                href: `/admin/users/${u.id}`,
-                score: 50,
+    if (await hasPermission(session.user.id, "admin.users")) {
+        try {
+            const users = await prisma.user.findMany({
+                where: { OR: [
+                    { username: { contains: q, mode: "insensitive" } },
+                    { email: { contains: q, mode: "insensitive" } },
+                ] },
+                select: { id: true, username: true, email: true },
+                take: 5,
             });
-        }
-    } catch { /* ignore */ }
+            for (const u of users) {
+                results.push({
+                    type: "user",
+                    id: u.id,
+                    title: u.username,
+                    subtitle: u.email,
+                    href: `/admin/users/${u.id}`,
+                    score: 50,
+                });
+            }
+        } catch { /* ignore */ }
+    }
 
     // 2. Modules can extend via hook filter
     const extended = await applyFiltersAsync("admin.search.results", results, { query: q });

@@ -39,10 +39,27 @@ interface UserDetail {
     _count: Record<string, number>;
 }
 
+/**
+ * What the reader may do with this account, as the endpoint says. A role that
+ * may read the members changes only those ranked below it, and the account as
+ * a whole - a copy of it, its deletion, signing in as it - is an
+ * administrator's.
+ */
+interface Allowed {
+    edit: boolean;
+    export: boolean;
+    delete: boolean;
+    impersonate: boolean;
+}
+
+const NOTHING: Allowed = { edit: false, export: false, delete: false, impersonate: false };
+
 interface Role {
     id: string;
     name: string;
     displayName: string;
+    /** Whether the reader may hand it out: only roles below their own. */
+    assignable: boolean;
 }
 
 export default function AdminUserDetailPage() {
@@ -56,6 +73,7 @@ export default function AdminUserDetailPage() {
     const ask = usePrompt();
 
     const [user, setUser] = useState<UserDetail | null>(null);
+    const [can, setCan] = useState<Allowed>(NOTHING);
     const [roles, setRoles] = useState<Role[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadFailed, setLoadFailed] = useState(false);
@@ -86,12 +104,16 @@ export default function AdminUserDetailPage() {
     const [deletingAccount, setDeletingAccount] = useState(false);
     const [deleteError, setDeleteError] = useState("");
 
+    const manage = can.edit;
+
     const canSetPassword =
+        manage &&
         !!session?.user &&
         session.user.id !== userId &&
         user?.role?.name !== "admin";
 
     const canImpersonate =
+        can.impersonate &&
         !!session?.user &&
         !session.user.originalUserId &&
         session.user.id !== userId;
@@ -213,6 +235,7 @@ export default function AdminUserDetailPage() {
             if (cancelled) return;
             if (userData.user) {
                 setUser(userData.user);
+                setCan({ ...NOTHING, ...userData.can });
                 setForm({
                     username: userData.user.username,
                     email: userData.user.email,
@@ -307,6 +330,7 @@ export default function AdminUserDetailPage() {
                                     <Input
                                         id={usernameId}
                                         value={form.username}
+                                        disabled={!manage}
                                         onChange={(e) => setForm({ ...form, username: e.target.value })}
                                     />
                                 </div>
@@ -316,26 +340,37 @@ export default function AdminUserDetailPage() {
                                         id={emailFieldId}
                                         type="email"
                                         value={form.email}
+                                        disabled={!manage}
                                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                                     />
                                 </div>
                                 <div>
                                     <Label htmlFor={roleFieldId}>{t("users_role")}</Label>
-                                    <NativeSelect
-                                        id={roleFieldId}
-                                        value={form.roleId}
-                                        onChange={(e) => setForm({ ...form, roleId: e.target.value })} className="w-full"
-                                    >
-                                        <option value="">{t("users_noRole")}</option>
-                                        {roles.map((role) => (
-                                            <option key={role.id} value={role.id}>{role.displayName}</option>
-                                        ))}
-                                    </NativeSelect>
+                                    {manage ? (
+                                        <NativeSelect
+                                            id={roleFieldId}
+                                            value={form.roleId}
+                                            onChange={(e) => setForm({ ...form, roleId: e.target.value })} className="w-full"
+                                        >
+                                            <option value="">{t("users_noRole")}</option>
+                                            {/* The roles the reader may hand out, and the one the
+                                                member wears whatever its rank, so the box shows it. */}
+                                            {roles.filter((role) => role.assignable || role.id === user.role?.id).map((role) => (
+                                                <option key={role.id} value={role.id}>{role.displayName}</option>
+                                            ))}
+                                        </NativeSelect>
+                                    ) : (
+                                        // The role list is the role screen's to read, so a reader
+                                        // who cannot change the role is shown the one held.
+                                        <Input id={roleFieldId} value={user.role?.displayName ?? t("users_noRole")} disabled />
+                                    )}
                                 </div>
-                                <Button type="submit" disabled={saving}>
-                                    {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> {t("users_saving")}</> :
-                                     saved ? <><Check className="w-4 h-4" /> {t("users_saved")}</> : t("common_save")}
-                                </Button>
+                                {manage && (
+                                    <Button type="submit" disabled={saving}>
+                                        {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> {t("users_saving")}</> :
+                                         saved ? <><Check className="w-4 h-4" /> {t("users_saved")}</> : t("common_save")}
+                                    </Button>
+                                )}
                             </form>
                         </CardContent>
                     </Card>
@@ -391,7 +426,7 @@ export default function AdminUserDetailPage() {
                         </CardContent>
                     </Card>
 
-                    <SignInMethodsCard userId={user.id} username={user.username} />
+                    {manage && <SignInMethodsCard userId={user.id} username={user.username} />}
 
                     {/* Another administrator changes their own, from their profile;
                         the route refuses it too. */}
@@ -411,7 +446,7 @@ export default function AdminUserDetailPage() {
                                     {user.bannedAt && (
                                         <p className="text-xs text-muted-foreground mb-3">{t("users_since")}: {formatDate(new Date(user.bannedAt), undefined, dateTag)}</p>
                                     )}
-                                    <Button
+                                    {manage && <Button
                                         variant="outline"
                                         size="sm"
                                         onClick={async () => {
@@ -426,9 +461,9 @@ export default function AdminUserDetailPage() {
                                         }}
                                     >
                                         <ShieldCheck className="w-3 h-3" /> {t("users_unbanUser")}
-                                    </Button>
+                                    </Button>}
                                 </div>
-                            ) : (
+                            ) : manage ? (
                                 <Button
                                     variant="destructive"
                                     size="sm"
@@ -451,7 +486,7 @@ export default function AdminUserDetailPage() {
                                 >
                                     <Ban className="w-3 h-3" /> {t("users_banUser")}
                                 </Button>
-                            )}
+                            ) : null}
                         </CardContent>
                     </Card>
 
@@ -487,46 +522,50 @@ export default function AdminUserDetailPage() {
                         </Card>
                     )}
 
-                    <Card>
+                    {(can.export || can.delete) && <Card>
                         <CardHeader>
                             <CardTitle>GDPR</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="w-full"
-                                onClick={handleExportUserData}
-                                disabled={exportingData}
-                            >
-                                {exportingData ? (
-                                    <>
-                                        <Loader2 className="w-3 h-3 animate-spin" />
-                                        {t("users_preparing")}
-                                    </>
-                                ) : (
-                                    <>
-                                        <Download className="w-3 h-3" />
-                                        {t("users_exportData")}
-                                    </>
-                                )}
-                            </Button>
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                className="w-full"
-                                onClick={() => {
-                                    setDeleteConfirmUsername("");
-                                    setDeleteReason("");
-                                    setDeleteError("");
-                                    setDeleteModalOpen(true);
-                                }}
-                            >
-                                <Trash2 className="w-3 h-3" />
-                                {t("users_deleteAccount")}
-                            </Button>
+                            {can.export && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-full"
+                                    onClick={handleExportUserData}
+                                    disabled={exportingData}
+                                >
+                                    {exportingData ? (
+                                        <>
+                                            <Loader2 className="w-3 h-3 animate-spin" />
+                                            {t("users_preparing")}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Download className="w-3 h-3" />
+                                            {t("users_exportData")}
+                                        </>
+                                    )}
+                                </Button>
+                            )}
+                            {can.delete && (
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    className="w-full"
+                                    onClick={() => {
+                                        setDeleteConfirmUsername("");
+                                        setDeleteReason("");
+                                        setDeleteError("");
+                                        setDeleteModalOpen(true);
+                                    }}
+                                >
+                                    <Trash2 className="w-3 h-3" />
+                                    {t("users_deleteAccount")}
+                                </Button>
+                            )}
                         </CardContent>
-                    </Card>
+                    </Card>}
                 </div>
             </div>
 

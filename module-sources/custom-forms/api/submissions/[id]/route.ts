@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin, prisma, logActivity, readJsonBody } from "@/core/sdk/server";
+import { hasPermission, prisma, logActivity, readJsonBody } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { DECISION_STATES, submissionUpdateSchema } from "../../../lib/validations";
 
@@ -12,9 +12,10 @@ import { DECISION_STATES, submissionUpdateSchema } from "../../../lib/validation
  * change. And a form left open collects whatever is sent to it; the panel's
  * answer to a run of nonsense was to page past it.
  *
- * Admin only, both of them. The granular per-form grant lets somebody read a
- * form's submissions without being an administrator of the site, and reading
- * is a different thing from deciding what happens to somebody's message.
+ * Both need `custom-forms.manage`, which every administrator holds. The
+ * granular per-form grant lets somebody read one form's submissions, and
+ * reading is a different thing from deciding what happens to somebody's
+ * message.
  *
  * `submissionUpdateSchema` holds the state to `SUBMISSION_STATES`, so a state
  * outside the list the module owns is a 400 rather than a column quietly
@@ -28,15 +29,15 @@ import { DECISION_STATES, submissionUpdateSchema } from "../../../lib/validation
 
 type RouteParams = { params: Promise<{ id: string }> };
 
-async function requireAdmin(): Promise<string | NextResponse> {
+async function requireFormKeeper(): Promise<string | NextResponse> {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     return session.user.id;
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
-    const who = await requireAdmin();
+    const who = await requireFormKeeper();
     if (who instanceof NextResponse) return who;
 
     const raw = await readJsonBody(request);
@@ -87,7 +88,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 }
 
 export async function DELETE(_request: NextRequest, { params }: RouteParams) {
-    const who = await requireAdmin();
+    const who = await requireFormKeeper();
     if (who instanceof NextResponse) return who;
 
     const { id } = await params;

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin, logActivity, prisma } from "@/core/sdk/server";
+import { hasPermission, logActivity, prisma } from "@/core/sdk/server";
 import { auth } from "@/core/sdk/auth";
 import { periodWhere } from "../../../lib/allowance";
 
@@ -17,7 +17,7 @@ type RouteParams = { params: Promise<{ slug: string }> };
 async function requireAdmin(): Promise<string | NextResponse> {
     const session = await auth();
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!(await hasPermission(session.user.id, "custom-forms.manage"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     return session.user.id;
 }
 
